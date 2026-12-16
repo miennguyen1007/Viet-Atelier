@@ -1,49 +1,20 @@
 "use client";
 
-import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useContext } from "react";
 import type { ReactNode } from "react";
+import type { Locale } from "@/lib/locale";
 
-export type Locale = "en" | "vi";
+export type { Locale };
 
-type LanguageContextValue = {
-  locale: Locale;
-  setLocale: (locale: Locale) => void;
-};
+const LanguageContext = createContext<Locale | null>(null);
 
-const LanguageContext = createContext<LanguageContextValue | null>(null);
-
-export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [locale, setLocale] = useState<Locale>("en");
-
-  useEffect(() => {
-    const savedLocale = window.localStorage.getItem("vietatelier-locale");
-    if (savedLocale === "en" || savedLocale === "vi") {
-      setLocale(savedLocale);
-    }
-  }, []);
-
-  useEffect(() => {
-    document.documentElement.lang = locale;
-  }, [locale]);
-
-  const value = useMemo(
-    () => ({
-      locale,
-      setLocale: (nextLocale: Locale) => {
-        window.localStorage.setItem("vietatelier-locale", nextLocale);
-        setLocale(nextLocale);
-      },
-    }),
-    [locale],
-  );
-
-  return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;
+/** The language comes from the address, so each one can be found and shared on its own. */
+export function LanguageProvider({ children, locale }: { children: ReactNode; locale: Locale }) {
+  return <LanguageContext.Provider value={locale}>{children}</LanguageContext.Provider>;
 }
 
-export function useLanguage() {
-  const context = useContext(LanguageContext);
-  if (!context) {
-    throw new Error("useLanguage must be used within LanguageProvider");
-  }
-  return context;
+export function useLanguage(): { locale: Locale } {
+  const locale = useContext(LanguageContext);
+  if (!locale) throw new Error("useLanguage must be used within LanguageProvider");
+  return { locale };
 }

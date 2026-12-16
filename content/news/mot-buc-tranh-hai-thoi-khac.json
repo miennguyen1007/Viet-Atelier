@@ -1,0 +1,265 @@
+{
+  "slug": "mot-buc-tranh-hai-thoi-khac",
+  "status": "draft",
+  "date": "2026-12-15",
+  "cover": "/images/products/diem-nhan/living-night.webp",
+  "updatedAt": "2026-12-16T11:06:30.452Z",
+  "vi": {
+    "title": "Một bức tranh, hai thời khắc",
+    "excerpt": "Tranh nổi khối thay đổi theo ánh sáng. Cùng xem ba tác phẩm vào ban ngày và buổi tối.",
+    "content": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Một bức tranh phẳng trông gần như giống nhau suốt cả ngày. Tranh nổi khối thì khác: mỗi mảnh gỗ đổ một chiếc bóng, và chiếc bóng ấy đổi theo ánh sáng trong phòng."
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Dưới đây là phối cảnh minh hoạ của ba tác phẩm, ban ngày và buổi tối."
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "attrs": {
+            "level": 2
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "Ban ngày"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Nắng xiên qua cửa sổ, màu kem sáng lên và các khối hiện ra nhẹ nhàng."
+            }
+          ]
+        },
+        {
+          "type": "gallery",
+          "attrs": {
+            "images": [
+              {
+                "src": "/images/products/diem-nhan/living-day.webp",
+                "title": "Điểm nhấn trong phòng khách"
+              },
+              {
+                "src": "/images/products/manh-ghep/sofa-day.webp",
+                "title": "Mảnh ghép trên ghế sofa"
+              },
+              {
+                "src": "/images/products/dong-song/bedroom-day.webp",
+                "title": "Dòng sông trong phòng ngủ"
+              }
+            ]
+          }
+        },
+        {
+          "type": "heading",
+          "attrs": {
+            "level": 2
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "Buổi tối"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Khi đèn rọi từ trên xuống, bóng đổ dài hơn và bức tranh có chiều sâu rõ hơn."
+            }
+          ]
+        },
+        {
+          "type": "gallery",
+          "attrs": {
+            "images": [
+              {
+                "src": "/images/products/diem-nhan/living-night.webp",
+                "title": "Điểm nhấn trong phòng khách"
+              },
+              {
+                "src": "/images/products/manh-ghep/sofa-night.webp",
+                "title": "Mảnh ghép trên ghế sofa"
+              },
+              {
+                "src": "/images/products/dong-song/bedroom-night.webp",
+                "title": "Dòng sông trong phòng ngủ"
+              }
+            ]
+          }
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Ở trang chi tiết của mỗi tác phẩm, bạn có thể bấm "
+            },
+            {
+              "type": "text",
+              "marks": [
+                {
+                  "type": "bold"
+                }
+              ],
+              "text": "Ngày / Đêm"
+            },
+            {
+              "type": "text",
+              "text": " để so sánh cùng một căn phòng."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "en": {
+    "title": "One piece, two moments",
+    "excerpt": "Sculptural wall art changes with the light. See three pieces by day and in the evening.",
+    "content": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "A flat picture looks much the same all day. Sculptural wall art does not: each piece of wood casts a shadow, and that shadow follows the light in the room."
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Here are illustrative settings for three pieces, by day and in the evening."
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "attrs": {
+            "level": 2
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "By day"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Sunlight slants through the window, the cream tones brighten and the shapes appear softly."
+            }
+          ]
+        },
+        {
+          "type": "gallery",
+          "attrs": {
+            "images": [
+              {
+                "src": "/images/products/diem-nhan/living-day.webp",
+                "title": "Điểm nhấn in a living room"
+              },
+              {
+                "src": "/images/products/manh-ghep/sofa-day.webp",
+                "title": "Mảnh ghép above the sofa"
+              },
+              {
+                "src": "/images/products/dong-song/bedroom-day.webp",
+                "title": "Dòng sông in a bedroom"
+              }
+            ]
+          }
+        },
+        {
+          "type": "heading",
+          "attrs": {
+            "level": 2
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "In the evening"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Lit from above, the shadows grow longer and the piece gains depth."
+            }
+          ]
+        },
+        {
+          "type": "gallery",
+          "attrs": {
+            "images": [
+              {
+                "src": "/images/products/diem-nhan/living-night.webp",
+                "title": "Điểm nhấn in a living room"
+              },
+              {
+                "src": "/images/products/manh-ghep/sofa-night.webp",
+                "title": "Mảnh ghép above the sofa"
+              },
+              {
+                "src": "/images/products/dong-song/bedroom-night.webp",
+                "title": "Dòng sông in a bedroom"
+              }
+            ]
+          }
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "On each product page, use "
+            },
+            {
+              "type": "text",
+              "marks": [
+                {
+                  "type": "bold"
+                }
+              ],
+              "text": "Day / Night"
+            },
+            {
+              "type": "text",
+              "text": " to compare the same room."
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

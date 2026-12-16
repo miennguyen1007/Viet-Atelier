@@ -1,4 +1,8 @@
+import fs from "node:fs";
 import { defineConfig, devices } from "@playwright/test";
+
+// The admin password is needed to test writing a post.
+if (fs.existsSync(".env.local")) process.loadEnvFile(".env.local");
 
 export default defineConfig({
   testDir: "./tests",

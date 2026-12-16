@@ -6,3 +6,8 @@ playwright-report/
 test-results/
 .env*
 !.env.example
+
+# Internal source files (cost sheets, raw photos) - never commit
+document_images/
+
+tsconfig.tsbuildinfo

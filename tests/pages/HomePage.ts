@@ -3,22 +3,17 @@ import { expect, type Locator, type Page } from "@playwright/test";
 export class HomePage {
   readonly page: Page;
   readonly heroHeading: Locator;
-  readonly languageVietnamese: Locator;
   readonly quotationForm: Locator;
 
   constructor(page: Page) {
     this.page = page;
     this.heroHeading = page.locator(".hero h1");
-    this.languageVietnamese = page.getByRole("button", { name: "VI", exact: true });
     this.quotationForm = page.locator(".quotation-form");
   }
 
-  async open() {
-    await this.page.goto("/");
-  }
-
-  async switchToVietnamese() {
-    await this.languageVietnamese.click();
+  /** English by default; pass "/" for Vietnamese. */
+  async open(address = "/en") {
+    await this.page.goto(address);
   }
 
   async requestQuotation(name: string, email: string, message: string) {
