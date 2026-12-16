@@ -1,0 +1,261 @@
+{
+  "slug": "mot-dong-song-de-nho-ve",
+  "status": "draft",
+  "date": "2026-12-16",
+  "cover": "/images/products/dong-song/living-day.webp",
+  "updatedAt": "2026-12-16T11:06:30.454Z",
+  "vi": {
+    "title": "Một dòng sông để nhớ về",
+    "excerpt": "Câu chuyện phía sau tác phẩm Dòng sông, và vì sao nó mang sắc nâu của phù sa.",
+    "content": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Ai cũng có một dòng sông quê hương. Với nhiều người, đó là nơi giữ lại những ngày gần cha, gần mẹ, trước khi đi xa."
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "marks": [
+                {
+                  "type": "bold"
+                }
+              ],
+              "text": "Dòng sông"
+            },
+            {
+              "type": "text",
+              "text": " bắt đầu từ ký ức ấy. Dòng chảy được cắt thành một khe sâu trên bề mặt, có nhánh lớn, nhánh nhỏ, có chỗ tách ra rồi lại gặp nhau."
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "attrs": {
+            "level": 2
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "Hai mùa của một dòng sông"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Dòng sông ấy có hai mùa: mùa của hi vọng, mùa gieo trồng, và mùa của thành tựu, mùa thu hoạch. Sắc nâu của tác phẩm là màu của phù sa, thứ ở lại sau mỗi mùa nước."
+            }
+          ]
+        },
+        {
+          "type": "gallery",
+          "attrs": {
+            "images": [
+              {
+                "src": "/images/products/dong-song/detail.webp",
+                "title": "Bề mặt nhìn gần"
+              },
+              {
+                "src": "/images/products/dong-song/angle-right.webp",
+                "title": "Góc nghiêng phải"
+              },
+              {
+                "src": "/images/products/dong-song/angle-left.webp",
+                "title": "Góc nghiêng trái"
+              }
+            ]
+          }
+        },
+        {
+          "type": "heading",
+          "attrs": {
+            "level": 2
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "Một nơi để nhớ về"
+            }
+          ]
+        },
+        {
+          "type": "blockquote",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Cuộc sống xa quê có ý nghĩa hơn khi ta có một nơi để nhớ về, một nơi để cố gắng."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Xem kích thước và các góc nhìn khác tại trang "
+            },
+            {
+              "type": "text",
+              "marks": [
+                {
+                  "type": "link",
+                  "attrs": {
+                    "href": "/products/dong-song"
+                  }
+                }
+              ],
+              "text": "Dòng sông"
+            },
+            {
+              "type": "text",
+              "text": "."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "en": {
+    "title": "A river to remember",
+    "excerpt": "The story behind Dòng sông, and why it carries the brown of river silt.",
+    "content": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Everyone has a river from home. For many, it keeps the days spent close to their parents, before they moved away."
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "marks": [
+                {
+                  "type": "bold"
+                }
+              ],
+              "text": "Dòng sông"
+            },
+            {
+              "type": "text",
+              "text": " (“The River”) begins with that memory. The current is cut as a deep channel into the surface, with large and small branches that part and meet again."
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "attrs": {
+            "level": 2
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "Two seasons of one river"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "The river has two seasons: one of hope, for sowing, and one of fulfilment, for harvest. The brown of the piece is the colour of silt, what stays behind after each season of high water."
+            }
+          ]
+        },
+        {
+          "type": "gallery",
+          "attrs": {
+            "images": [
+              {
+                "src": "/images/products/dong-song/detail.webp",
+                "title": "The surface up close"
+              },
+              {
+                "src": "/images/products/dong-song/angle-right.webp",
+                "title": "Angled view, right"
+              },
+              {
+                "src": "/images/products/dong-song/angle-left.webp",
+                "title": "Angled view, left"
+              }
+            ]
+          }
+        },
+        {
+          "type": "heading",
+          "attrs": {
+            "level": 2
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "A place to remember"
+            }
+          ]
+        },
+        {
+          "type": "blockquote",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Living far away means more when there is a place to remember, and a place to strive for."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "See the size and more views on the "
+            },
+            {
+              "type": "text",
+              "marks": [
+                {
+                  "type": "link",
+                  "attrs": {
+                    "href": "/products/dong-song"
+                  }
+                }
+              ],
+              "text": "Dòng sông"
+            },
+            {
+              "type": "text",
+              "text": " page."
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,443 @@
+{
+  "slug": "chon-kich-thuoc-tranh-tren-sofa",
+  "status": "draft",
+  "date": "2026-12-14",
+  "cover": "/images/products/manh-ghep/sofa-day.webp",
+  "updatedAt": "2026-12-16T11:06:30.446Z",
+  "vi": {
+    "title": "Chọn kích thước tranh phía trên sofa",
+    "excerpt": "Một cách ước lượng đơn giản để bức tranh không quá nhỏ, cũng không lấn át căn phòng.",
+    "content": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Tranh quá nhỏ sẽ lạc lõng trên tường, tranh quá lớn lại làm căn phòng nặng nề. Một cách ước lượng dễ nhớ là chọn tranh rộng khoảng "
+            },
+            {
+              "type": "text",
+              "marks": [
+                {
+                  "type": "bold"
+                }
+              ],
+              "text": "một nửa đến hai phần ba"
+            },
+            {
+              "type": "text",
+              "text": " chiều dài sofa."
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "attrs": {
+            "level": 2
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "Áp dụng với từng cỡ tranh"
+            }
+          ]
+        },
+        {
+          "type": "bulletList",
+          "content": [
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Tranh rộng "
+                    },
+                    {
+                      "type": "text",
+                      "marks": [
+                        {
+                          "type": "bold"
+                        }
+                      ],
+                      "text": "800 mm"
+                    },
+                    {
+                      "type": "text",
+                      "text": ": hợp với sofa khoảng 1,2 đến 1,6 m"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Tranh rộng "
+                    },
+                    {
+                      "type": "text",
+                      "marks": [
+                        {
+                          "type": "bold"
+                        }
+                      ],
+                      "text": "900 mm"
+                    },
+                    {
+                      "type": "text",
+                      "text": ": hợp với sofa khoảng 1,4 đến 1,8 m"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Tranh rộng "
+                    },
+                    {
+                      "type": "text",
+                      "marks": [
+                        {
+                          "type": "bold"
+                        }
+                      ],
+                      "text": "1200 mm"
+                    },
+                    {
+                      "type": "text",
+                      "text": ": hợp với sofa khoảng 1,8 đến 2,4 m"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "attrs": {
+            "level": 2
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "Thử trước khi treo"
+            }
+          ]
+        },
+        {
+          "type": "orderedList",
+          "content": [
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Cắt một tấm giấy đúng kích thước tranh."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Dán lên tường bằng băng keo giấy, cách lưng sofa khoảng 20 đến 25 cm."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Lùi lại, ngồi xuống, nhìn vào buổi sáng và buổi tối rồi mới quyết định."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "gallery",
+          "attrs": {
+            "images": [
+              {
+                "src": "/images/products/manh-ghep/sofa-day.webp",
+                "title": "Mảnh ghép trên ghế sofa"
+              }
+            ]
+          }
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Kích thước chính xác của từng mẫu có ở trang "
+            },
+            {
+              "type": "text",
+              "marks": [
+                {
+                  "type": "link",
+                  "attrs": {
+                    "href": "/products"
+                  }
+                }
+              ],
+              "text": "Sản phẩm"
+            },
+            {
+              "type": "text",
+              "text": "."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "en": {
+    "title": "Choosing a size for above the sofa",
+    "excerpt": "A simple way to find a piece that is neither lost on the wall nor too heavy for the room.",
+    "content": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Too small, and a piece looks lost on the wall; too large, and it weighs the room down. An easy rule of thumb is a width of about "
+            },
+            {
+              "type": "text",
+              "marks": [
+                {
+                  "type": "bold"
+                }
+              ],
+              "text": "half to two thirds"
+            },
+            {
+              "type": "text",
+              "text": " of the sofa."
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "attrs": {
+            "level": 2
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "What that means for each size"
+            }
+          ]
+        },
+        {
+          "type": "bulletList",
+          "content": [
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "marks": [
+                        {
+                          "type": "bold"
+                        }
+                      ],
+                      "text": "800 mm"
+                    },
+                    {
+                      "type": "text",
+                      "text": " wide: suits a sofa of about 1.2 to 1.6 m"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "marks": [
+                        {
+                          "type": "bold"
+                        }
+                      ],
+                      "text": "900 mm"
+                    },
+                    {
+                      "type": "text",
+                      "text": " wide: suits a sofa of about 1.4 to 1.8 m"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "marks": [
+                        {
+                          "type": "bold"
+                        }
+                      ],
+                      "text": "1200 mm"
+                    },
+                    {
+                      "type": "text",
+                      "text": " wide: suits a sofa of about 1.8 to 2.4 m"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "attrs": {
+            "level": 2
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "Try it before you hang it"
+            }
+          ]
+        },
+        {
+          "type": "orderedList",
+          "content": [
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Cut a sheet of paper to the size of the piece."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Tape it to the wall, about 20 to 25 cm above the back of the sofa."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Step back, sit down, and look at it in the morning and the evening before you decide."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "gallery",
+          "attrs": {
+            "images": [
+              {
+                "src": "/images/products/manh-ghep/sofa-day.webp",
+                "title": "Mảnh ghép above the sofa"
+              }
+            ]
+          }
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Exact sizes for each piece are on the "
+            },
+            {
+              "type": "text",
+              "marks": [
+                {
+                  "type": "link",
+                  "attrs": {
+                    "href": "/products"
+                  }
+                }
+              ],
+              "text": "Products"
+            },
+            {
+              "type": "text",
+              "text": " pages."
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

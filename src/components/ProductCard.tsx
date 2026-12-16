@@ -1,28 +1,34 @@
 import Image from "next/image";
 import Link from "next/link";
-import type { Product } from "@/lib/products";
+import { localHref } from "@/lib/locale";
+import { activeCategories, categoryLabels, categoryTitles, type Product } from "@/lib/products";
 import type { Locale } from "@/components/LanguageProvider";
+import { Swatch } from "@/components/Swatch";
 
-type ProductCardProps = {
-  product: Product;
-  locale: Locale;
-  index?: number;
-};
+type ProductCardProps = { product: Product; locale: Locale };
 
-export function ProductCard({ product, locale, index = 0 }: ProductCardProps) {
-  const categoryLabel = product.category === "lighting"
-    ? (locale === "vi" ? "Đèn trang trí" : "Decorative lighting")
-    : (locale === "vi" ? "Tranh treo tường" : "Wall art");
+const sizes = "(max-width: 800px) 66vw, (max-width: 1100px) 31vw, 22vw";
+
+export function ProductCard({ product, locale }: ProductCardProps) {
+  const colors = product.options.find((group) => group.id === "color")?.values ?? [];
+  const href = localHref(locale, `/products/${product.slug}`);
+  const dimensions = [...new Set(product.variants.map(({ size }) => `${size.width} × ${size.height}`))];
 
   return (
     <article className="product-card" data-testid="product-card">
-      <Link className={`product-image image-tone-${index % 4}`} href={`/products/${product.slug}`}>
-        <Image alt={product.name[locale]} fill sizes="(max-width: 700px) 90vw, (max-width: 1100px) 45vw, 25vw" src={product.image} />
-        <span className="product-view">{locale === "vi" ? "Xem sản phẩm" : "View piece"} <span aria-hidden="true">↗</span></span>
+      <Link className="product-image" href={href}>
+        <Image alt={`${categoryTitles[product.category][locale]} ${product.name[locale]}`} fill sizes={sizes} src={product.cardImage} />
+        <Image alt="" className="product-image-hover" fill sizes={sizes} src={product.cardHoverImage} />
+        <span className="product-view">{locale === "vi" ? "Xem tác phẩm" : "View piece"} <span aria-hidden="true">↗</span></span>
       </Link>
       <div className="product-card-copy">
-        <span className="product-category">{categoryLabel}</span>
-        <Link href={`/products/${product.slug}`}><h3>{product.name[locale]}</h3></Link>
+        {activeCategories.length > 1 && <span className="product-category">{categoryLabels[product.category][locale]}</span>}
+        <Link href={href}><h3>{product.name[locale]}</h3></Link>
+        <p className="product-card-line">{product.description[locale]}</p>
+        <ul className="product-card-facts">
+          <li>{dimensions.join(" / ")} mm</li>
+          {colors.map((color) => <li key={color.id}><Swatch colors={color.swatch} /> {color.label[locale]}</li>)}
+        </ul>
       </div>
     </article>
   );

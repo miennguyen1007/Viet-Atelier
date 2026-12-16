@@ -1,119 +1,295 @@
 export type ProductCategory = "lighting" | "wall-art";
+export type LocalizedText = { en: string; vi: string };
+
+export const categoryLabels: Record<ProductCategory, LocalizedText> = {
+  lighting: { en: "Decorative lighting", vi: "Đèn trang trí" },
+  "wall-art": { en: "Wall art", vi: "Tranh treo tường" },
+};
+
+/** The full name of what is sold, for headings, picture descriptions and search engines. */
+export const categoryTitles: Record<ProductCategory, LocalizedText> = {
+  lighting: { en: "Decorative lighting", vi: "Đèn trang trí" },
+  "wall-art": { en: "Sculptural wall art", vi: "Tranh treo tường nổi khối" },
+};
+
+export type ProductMedia = {
+  id: string;
+  kind: "artwork" | "space" | "video";
+  src: string;
+  /** Evening version of the same scene. Enables the day/night switch. */
+  nightSrc?: string;
+  poster?: string;
+  label: LocalizedText;
+  /** Only show this item when these options are selected, e.g. { color: "cream-moss" }. */
+  when?: Record<string, string>;
+};
+
+export type ProductOptionValue = {
+  id: string;
+  label: LocalizedText;
+  /** Colours making up a finish, shown as a split dot. */
+  swatch?: string[];
+};
+
+/**
+ * A group with one value is shown as plain information.
+ * Adding a second value turns it into a selector.
+ */
+export type ProductOptionGroup = {
+  id: string;
+  label: LocalizedText;
+  values: ProductOptionValue[];
+};
+
+export type VariantStatus = "available" | "made-to-order" | "coming-soon";
+
+/** Only combinations listed as variants can be requested. */
+export type ProductVariant = {
+  id: string;
+  options: Record<string, string>;
+  status: VariantStatus;
+  /** Millimetres, as hung on the wall. */
+  size: { width: number; height: number; depth: number };
+  leadTime: LocalizedText;
+};
 
 export type Product = {
   slug: string;
   category: ProductCategory;
-  image: string;
-  secondaryImage?: string;
-  name: { en: string; vi: string };
-  description: { en: string; vi: string };
+  name: LocalizedText;
+  description: LocalizedText;
+  /** The opening lines, always visible. */
+  story: LocalizedText;
+  /** Shown after "Đọc tiếp". */
+  storyMore: LocalizedText;
+  material: LocalizedText;
+  frame: LocalizedText;
+  warranty: LocalizedText;
+  cardImage: string;
+  cardHoverImage: string;
+  media: ProductMedia[];
+  options: ProductOptionGroup[];
+  variants: ProductVariant[];
 };
+
+export const statusLabels: Record<VariantStatus, LocalizedText> = {
+  available: { en: "Available", vi: "Có sẵn mẫu" },
+  "made-to-order": { en: "Made to order", vi: "Đặt riêng" },
+  "coming-soon": { en: "Coming soon", vi: "Sắp ra mắt" },
+};
+
+const warranty12: LocalizedText = { en: "12 months", vi: "12 tháng" };
+const afterDeposit = (days: string): LocalizedText => ({
+  en: `${days} days after deposit`,
+  vi: `${days} ngày sau khi nhận đặt cọc`,
+});
+
+const image = (slug: string, file: string) => `/images/products/${slug}/${file}.webp`;
+
+const roomLabels = {
+  living: { en: "Living room", vi: "Phòng khách" },
+  sofa: { en: "Above the sofa", vi: "Trên ghế sofa" },
+  lounge: { en: "Lounge", vi: "Không gian sinh hoạt" },
+  bedroom: { en: "Bedroom", vi: "Phòng ngủ" },
+  dining: { en: "Dining room", vi: "Phòng ăn" },
+  office: { en: "Workspace", vi: "Phòng làm việc" },
+  study: { en: "Study corner", vi: "Góc làm việc" },
+} satisfies Record<string, LocalizedText>;
+
+function space(slug: string, room: keyof typeof roomLabels, light: "both" | "day" | "night" = "both"): ProductMedia {
+  return {
+    id: room,
+    kind: "space",
+    src: image(slug, `${room}-${light === "night" ? "night" : "day"}`),
+    nightSrc: light === "both" ? image(slug, `${room}-night`) : undefined,
+    label: roomLabels[room],
+  };
+}
+
+function artwork(slug: string, file: string, label: LocalizedText): ProductMedia {
+  return { id: file, kind: "artwork", src: image(slug, file), label };
+}
+
+function video(slug: string): ProductMedia {
+  return { id: "video", kind: "video", src: `/videos/${slug}.mp4`, poster: `/videos/${slug}.jpg`, label: { en: "Video", vi: "Video" } };
+}
 
 export const products: Product[] = [
   {
-    slug: "woven-pendant-01",
-    category: "lighting",
-    image: "/images/lighting/pexels-lux-werk-2148504350-30502160.jpg",
-    secondaryImage: "/images/lighting/pexels-w-www-1864370-30828792.jpg",
-    name: { en: "Woven Pendant 01", vi: "Đèn thả đan 01" },
-    description: {
-      en: "A warm, sculptural lighting reference.",
-      vi: "Gợi ý đèn trang trí với hình khối ấm áp.",
-    },
-  },
-  {
-    slug: "woven-pendant-02",
-    category: "lighting",
-    image: "/images/lighting/pexels-w-www-1864370-30828792.jpg",
-    name: { en: "Woven Pendant 02", vi: "Đèn thả đan 02" },
-    description: {
-      en: "A pendant with a quiet, natural silhouette.",
-      vi: "Dáng đèn trang trí nhẹ nhàng, gần gũi với thiên nhiên.",
-    },
-  },
-  {
-    slug: "ambient-table-lamp-01",
-    category: "lighting",
-    image: "/images/lighting/pexels-yu-xin-2154361082-33661398.jpg",
-    name: { en: "Ambient Table Lamp 01", vi: "Đèn bàn ánh dịu 01" },
-    description: {
-      en: "Soft, ambient light for an unhurried evening.",
-      vi: "Ánh sáng dịu cho những khoảnh khắc thư thái.",
-    },
-  },
-  {
-    slug: "lantern-lighting-01",
-    category: "lighting",
-    image: "/images/lighting/pexels-jorrynmorais-27826201.jpg",
-    name: { en: "Lantern Lighting 01", vi: "Đèn lồng trang trí 01" },
-    description: {
-      en: "A lantern silhouette with a warm presence.",
-      vi: "Dáng đèn lồng tạo cảm giác ấm áp cho không gian.",
-    },
-  },
-  {
-    slug: "decorative-lighting-02",
-    category: "lighting",
-    image: "/images/lighting/pexels-vi-t-anh-nguy-n-2150409023-31408461.jpg",
-    name: { en: "Decorative Lighting 02", vi: "Đèn trang trí 02" },
-    description: {
-      en: "A lighting scene shown as a visual reference.",
-      vi: "Khung cảnh ánh sáng dùng làm hình ảnh tham khảo.",
-    },
-  },
-  {
-    slug: "abstract-study-01",
+    slug: "dong-song",
     category: "wall-art",
-    image: "/images/wall-art/pexels-dubai-media-401525600-20531741.jpg",
-    secondaryImage: "/images/wall-art/pexels-anntarazevich-5481237.jpg",
-    name: { en: "Abstract Study 01", vi: "Tranh trừu tượng 01" },
+    name: { en: "Dòng sông", vi: "Dòng sông" },
     description: {
-      en: "A graphic composition styled in a calm interior.",
-      vi: "Tác phẩm hình khối được trưng bày trong không gian nhẹ nhàng.",
+      en: "“The River”: a river of home, carved through the colour of silt.",
+      vi: "Dòng sông quê hương, chảy qua sắc nâu của phù sa.",
     },
+    story: {
+      en: "Everyone has a river from home, where we swam as children. It has two seasons: one of hope, for sowing, and one of fulfilment, for harvest.",
+      vi: "Ai cũng có một dòng sông quê hương, thuở nhỏ vẫn tắm mát ở đó. Dòng sông ấy cũng có hai mùa, mùa của hi vọng - mùa gieo trồng và mùa của thành tựu - mùa thu hoạch.",
+    },
+    storyMore: {
+      en: "True. Close. Remembering it always brings a sense of peace, like the days close to our parents and our roots. Living far away means more when there is a place to remember, and a place to strive for. After all, if not for earning a living, how many of us would choose to leave?",
+      vi: "Chân thực. Gần gũi. Mỗi khi nhớ về luôn cảm giác bình yên. Hệt như những ngày ở quê, gần cha, gần mẹ, gần nơi máu thịt. Cuộc sống xa quê có ý nghĩa hơn khi ta có một nơi để nhớ về, một nơi để cố gắng. Suy cho cùng, nếu không vì cơm áo gạo tiền, mấy ai chọn xa quê.",
+    },
+    material: { en: "Wooden frame, treated moisture-resistant MDF", vi: "Khung gỗ, ván MDF chống ẩm được xử lý kỹ" },
+    frame: { en: "Matches the artwork", vi: "Cùng màu với tranh" },
+    warranty: warranty12,
+    cardImage: image("dong-song", "card"),
+    cardHoverImage: image("dong-song", "study-day"),
+    media: [
+      artwork("dong-song", "angle-right", { en: "Angled view, right", vi: "Góc nghiêng phải" }),
+      artwork("dong-song", "angle-left", { en: "Angled view, left", vi: "Góc nghiêng trái" }),
+      artwork("dong-song", "angle-wide", { en: "In daylight", vi: "Dưới ánh sáng ngày" }),
+      artwork("dong-song", "detail", { en: "Close-up", vi: "Cận cảnh" }),
+      space("dong-song", "living"),
+      space("dong-song", "bedroom"),
+      space("dong-song", "office"),
+      space("dong-song", "study", "day"),
+      space("dong-song", "dining", "night"),
+      video("dong-song"),
+    ],
+    options: [
+      { id: "size", label: { en: "Size", vi: "Kích thước" }, values: [{ id: "900", label: { en: "900 × 600 mm", vi: "900 × 600 mm" } }] },
+      {
+        id: "color",
+        label: { en: "Colour", vi: "Màu sắc" },
+        values: [{ id: "silt", label: { en: "Silt brown", vi: "Nâu phù sa" }, swatch: ["#8d7661", "#2b2c28"] }],
+      },
+    ],
+    variants: [
+      { id: "900-silt", options: { size: "900", color: "silt" }, status: "available", size: { width: 900, height: 600, depth: 35 }, leadTime: afterDeposit("3–5") },
+    ],
   },
   {
-    slug: "abstract-study-02",
+    slug: "manh-ghep",
     category: "wall-art",
-    image: "/images/wall-art/pexels-knownasovan-545575.jpg",
-    name: { en: "Abstract Study 02", vi: "Tranh trừu tượng 02" },
+    name: { en: "Mảnh ghép", vi: "Mảnh ghép" },
     description: {
-      en: "A minimal framed artwork reference for contemporary rooms.",
-      vi: "Gợi ý tranh đóng khung tối giản cho không gian đương đại.",
+      en: "“Fragments”: 48 half-circles, each facing its own way, held in balance within one frame.",
+      vi: "48 mảnh bán nguyệt, mỗi mảnh một hướng, cùng tìm thấy sự cân bằng trong một khung tranh.",
     },
+    story: {
+      en: "Some pieces lie flat, some stand upright; some face one way, some the other. Life does not always go as we wish.",
+      vi: "Những mảnh ghép gỗ, có mảnh nằm ngang, có mảnh nằm dọc, có mảnh ngược, mảnh xuôi. Cuộc sống không phải lúc nào cũng thuận lợi, như ý.",
+    },
+    storyMore: {
+      en: "Yet we can always choose how we meet it. A little stillness, a little retreat or a little balance may be all we need to feel at ease.",
+      vi: "Tuy nhiên, chúng ta luôn có quyền lựa chọn đối xử thế nào với cuộc sống. Một chút tĩnh lặng, thu mình hoặc một chút cân bằng sẽ làm bản thân mình ổn hơn chăng.",
+    },
+    material: { en: "Natural wood pieces, wooden frame, textured paint", vi: "Mảnh ghép gỗ tự nhiên, khung gỗ, sơn hiệu ứng" },
+    frame: { en: "Matte black", vi: "Đen mờ" },
+    warranty: warranty12,
+    cardImage: image("manh-ghep", "front"),
+    cardHoverImage: image("manh-ghep", "sofa-day"),
+    media: [
+      artwork("manh-ghep", "front", { en: "Front view", vi: "Chính diện" }),
+      artwork("manh-ghep", "angle", { en: "Angled view", vi: "Góc nghiêng" }),
+      artwork("manh-ghep", "straight", { en: "On the wall", vi: "Trên tường" }),
+      space("manh-ghep", "sofa"),
+      space("manh-ghep", "living"),
+      space("manh-ghep", "bedroom"),
+      space("manh-ghep", "dining"),
+      space("manh-ghep", "lounge", "night"),
+      video("manh-ghep"),
+    ],
+    options: [
+      {
+        id: "size",
+        label: { en: "Size", vi: "Kích thước" },
+        values: [
+          { id: "m", label: { en: "900 × 600 mm", vi: "900 × 600 mm" } },
+          { id: "l", label: { en: "1200 × 800 mm", vi: "1200 × 800 mm" } },
+        ],
+      },
+      {
+        id: "color",
+        label: { en: "Colour", vi: "Màu sắc" },
+        values: [{ id: "cream-moss", label: { en: "Cream + moss green", vi: "Kem + xanh rêu" }, swatch: ["#d8c9ae", "#45432f"] }],
+      },
+    ],
+    variants: [
+      { id: "m-cream-moss", options: { size: "m", color: "cream-moss" }, status: "available", size: { width: 900, height: 600, depth: 35 }, leadTime: { en: "3 days", vi: "3 ngày" } },
+      { id: "l-cream-moss", options: { size: "l", color: "cream-moss" }, status: "made-to-order", size: { width: 1200, height: 800, depth: 35 }, leadTime: afterDeposit("5–7") },
+    ],
   },
   {
-    slug: "graphic-art-01",
+    slug: "diem-nhan",
     category: "wall-art",
-    image: "/images/wall-art/pexels-duygugungor-19949505.jpg",
-    name: { en: "Graphic Art 01", vi: "Tranh đồ họa 01" },
+    name: { en: "Điểm nhấn", vi: "Điểm nhấn" },
     description: {
-      en: "A graphic artwork reference with warm, expressive color.",
-      vi: "Gợi ý tranh đồ họa với sắc độ ấm và giàu biểu cảm.",
+      en: "“Accents”: 64 wooden half-spheres. All round, yet no two quite alike.",
+      vi: "64 bán cầu gỗ. Cũng là hình tròn, nhưng không quả nào hoàn toàn giống nhau.",
     },
-  },
-  {
-    slug: "framed-art-01",
-    category: "wall-art",
-    image: "/images/wall-art/pexels-knownasovan-545575.jpg",
-    name: { en: "Framed Art 01", vi: "Tranh khung 01" },
-    description: {
-      en: "A quiet typographic artwork reference in a dark interior.",
-      vi: "Gợi ý tranh chữ tối giản trong không gian tông trầm.",
+    story: {
+      en: "They are all round, but no two are necessarily the same. Each sphere has a character of its own, and that is what makes life more interesting.",
+      vi: "Cũng là hình tròn nhưng chưa chắc quả nào cũng giống nhau. Mỗi quả cầu có một nét vẻ riêng. Điều đó làm cho cuộc sống trở nên thú vị hơn hẳn.",
     },
-  },
-  {
-    slug: "framed-art-02",
-    category: "wall-art",
-    image: "/images/wall-art/pexels-pauline-raw-131148428-35891295.jpg",
-    name: { en: "Framed Art 02", vi: "Tranh khung 02" },
-    description: {
-      en: "A contemporary art reference styled for a refined room.",
-      vi: "Gợi ý tranh đương đại trong không gian nội thất tinh giản.",
+    storyMore: {
+      en: "Look at the piece and think of your own story: everyone has something imperfect, a reason to be kinder, first of all to ourselves.",
+      vi: "Nhìn bức tranh để nghĩ chuyện của chính mình, ai cũng có chỗ chưa hoàn hảo để bao dung hơn, mà trước hết là bao dung cho bản thân.",
     },
+    material: { en: "Natural wood half-spheres, wooden frame, textured paint", vi: "Quả bán cầu gỗ tự nhiên, khung gỗ, sơn hiệu ứng" },
+    frame: { en: "Matte white", vi: "Trắng mờ" },
+    warranty: warranty12,
+    cardImage: image("diem-nhan", "front"),
+    cardHoverImage: image("diem-nhan", "living-day"),
+    media: [
+      artwork("diem-nhan", "front", { en: "Front view", vi: "Chính diện" }),
+      artwork("diem-nhan", "angle-left", { en: "Angled view, left", vi: "Góc nghiêng trái" }),
+      artwork("diem-nhan", "angle-right", { en: "Angled view, right", vi: "Góc nghiêng phải" }),
+      artwork("diem-nhan", "detail", { en: "Close-up", vi: "Cận cảnh" }),
+      space("diem-nhan", "living"),
+      space("diem-nhan", "office"),
+      space("diem-nhan", "dining"),
+      space("diem-nhan", "bedroom"),
+      space("diem-nhan", "lounge"),
+      video("diem-nhan"),
+    ],
+    options: [
+      { id: "size", label: { en: "Size", vi: "Kích thước" }, values: [{ id: "800", label: { en: "800 × 800 mm", vi: "800 × 800 mm" } }] },
+      {
+        id: "color",
+        label: { en: "Colour", vi: "Màu sắc" },
+        values: [{ id: "cream-white-brown", label: { en: "Cream + white + brown", vi: "Kem + trắng + nâu" }, swatch: ["#c3b49c", "#f4f1ea", "#5b4335"] }],
+      },
+    ],
+    variants: [
+      { id: "800-cream-white-brown", options: { size: "800", color: "cream-white-brown" }, status: "available", size: { width: 800, height: 800, depth: 35 }, leadTime: afterDeposit("3–5") },
+    ],
   },
 ];
 
+/** Categories that currently have products, in display order. */
+export const activeCategories = (Object.keys(categoryLabels) as ProductCategory[])
+  .filter((category) => products.some((product) => product.category === category));
+
 export function getProduct(slug: string): Product | undefined {
   return products.find((product) => product.slug === slug);
+}
+
+export function getVariant(product: Product, variantId: string): ProductVariant | undefined {
+  return product.variants.find((variant) => variant.id === variantId);
+}
+
+/**
+ * Resolves a click on one option to a variant that is actually made. When the
+ * exact combination does not exist, picks the closest one with the chosen value.
+ */
+export function selectOption(product: Product, current: ProductVariant, groupId: string, valueId: string): ProductVariant {
+  const sharedOptions = (variant: ProductVariant) =>
+    Object.entries(variant.options).filter(([group, value]) => current.options[group] === value).length;
+  return product.variants
+    .filter((variant) => variant.options[groupId] === valueId)
+    .sort((a, b) => sharedOptions(b) - sharedOptions(a))[0] ?? current;
+}
+
+export function describeVariant(product: Product, variant: ProductVariant, locale: keyof LocalizedText): string {
+  return product.options
+    .map((group) => group.values.find((value) => value.id === variant.options[group.id])?.label[locale])
+    .filter(Boolean)
+    .join(" · ");
+}
+
+export function formatSize({ width, height, depth }: ProductVariant["size"]): string {
+  return `${width} × ${height} × ${depth} mm`;
 }
