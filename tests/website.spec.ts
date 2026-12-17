@@ -161,7 +161,8 @@ test("quotation form sends the request to the email API and confirms success", a
 
   await homePage.requestQuotation({ product: "Mảnh ghép" });
   await homePage.expectRequestSentNotice();
-  expect(submittedPayload).toEqual({ name: "Demo Visitor", phone: "0900 000 000", product: "manh-ghep", delivery: "other", room: "bedroom" });
+  expect(submittedPayload).toEqual({ name: "Demo Visitor", phone: "0900 000 000", product: "Mảnh ghép", delivery: "other", room: "bedroom" });
+  await expect(page.locator('input[name="product"]')).toHaveValue("");
   await expect(page.locator('.quotation-form input[type="radio"]:checked')).toHaveCount(0);
 });
 
@@ -196,30 +197,30 @@ test("empty or wrong form fields are explained in the language shown on the page
   await page.goto("/#contact");
   const errors = page.locator(".field-error");
   await page.locator(".form-submit").click();
-  await expect(errors).toHaveText(["Vui lòng nhập họ và tên.", "Vui lòng nhập số điện thoại.", "Vui lòng chọn tác phẩm.", "Vui lòng chọn nơi nhận hàng.", "Vui lòng chọn phòng."]);
+  await expect(errors).toHaveText(["Vui lòng nhập họ và tên.", "Vui lòng nhập số điện thoại.", "Vui lòng cho biết tác phẩm bạn quan tâm.", "Vui lòng chọn nơi nhận hàng.", "Vui lòng chọn phòng."]);
   await expect(page.locator('input[name="name"]')).toBeFocused();
 
   await page.locator('input[name="name"]').fill("Demo");
   await page.locator('input[name="phone"]').fill("12");
-  await page.getByRole("radio", { name: "Dòng sông" }).check();
+  await page.locator('input[name="product"]').fill("Dòng sông");
   await page.getByRole("radio", { name: "TP.HCM" }).check();
   await page.locator(".form-submit").click();
   await expect(errors).toHaveText(["Số điện thoại chưa đúng.", "Vui lòng chọn phòng."]);
 
   await page.goto("/en#contact");
   await page.locator(".form-submit").click();
-  await expect(errors).toHaveText(["Please enter your name.", "Please enter your phone number.", "Please choose a piece.", "Please choose where to deliver.", "Please choose a room."]);
+  await expect(errors).toHaveText(["Please enter your name.", "Please enter your phone number.", "Please tell us which piece you like.", "Please choose where to deliver.", "Please choose a room."]);
   expect(sent).toBe(false);
 });
 
 test("the server requires the same details as the form", async ({ page }) => {
-  const complete = { name: "Demo", phone: "0900 000 000", product: "dong-song", delivery: "hcm", room: "living" };
+  const complete = { name: "Demo", phone: "0900 000 000", product: "Tranh mới", delivery: "hcm", room: "living" };
   const post = (changes: object) => page.request.post("/api/quotation", { data: { ...complete, ...changes } });
-  for (const changes of [{ name: "" }, { phone: undefined }, { phone: "0900\r\n000000" }, { product: undefined }, { delivery: "moon" }, { room: undefined }, { product: "manh-ghep", variant: "xl-gold" }]) {
+  for (const changes of [{ name: "" }, { phone: undefined }, { phone: "0900\r\n000000" }, { product: undefined }, { delivery: "moon" }, { room: undefined }, { product: "a".repeat(201) }, { roomNote: "a".repeat(121) }]) {
     expect((await post(changes)).status(), JSON.stringify(changes)).toBe(400);
   }
-  // 503 means the details were accepted but no email service is set up.
-  if (!process.env.RESEND_API_KEY) expect((await post({})).status()).toBe(503);
+  // 503 means the details were accepted but no delivery is set up.
+  if (!process.env.RESEND_API_KEY && !process.env.ZALO_BOT_TOKEN) expect((await post({})).status()).toBe(503);
 });
 
 test("quotation form reports a delivery failure without claiming it was sent", async ({ page }) => {
@@ -323,7 +324,7 @@ test("search engines get a sitemap, robots file, icons and facts about each artw
   }
   const readData = async () => (await page.locator('script[type="application/ld+json"]').allTextContents()).map((text) => JSON.parse(text));
   const product = (await readData()).flatMap((data) => data["@graph"] ?? []).find((item) => item["@type"] === "Product");
-  expect(product.name).toBe("Tranh treo tường nổi khối Dòng sông");
+  expect(product.name).toBe("Tranh 3D treo tường nổi khối Dòng sông");
   expect(product.size).toEqual(["900 × 600 × 35 mm"]);
   for (const image of product.image) expect((await request.get(new URL(image).pathname)).status()).toBe(200);
 
@@ -341,7 +342,7 @@ test("switching language keeps the page and the chosen product", async ({ page }
   await page.goto("/en?product=dong-song#contact");
   await page.getByRole("link", { name: "VI", exact: true }).click();
   await expect(page).toHaveURL(/\/\?product=dong-song#contact$/);
-  await expect(page.getByRole("radio", { name: "Dòng sông" })).toBeChecked();
+  await expect(page.locator('input[name="product"]')).toHaveValue("Dòng sông");
 });
 
 test("unknown addresses show a not-found page in the right language", async ({ page }) => {
@@ -388,20 +389,39 @@ test("quotation request carries the selected product and options", async ({ page
     await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true }) });
   });
   await page.goto("/en?product=manh-ghep&variant=l-cream-moss#contact");
-  await expect(page.locator(".selected-product")).toContainText("1200 × 800 mm · Cream + moss green");
-  await expect(page.getByRole("radio", { name: "Mảnh ghép" })).toBeChecked();
+  await expect(page.locator('input[name="product"]')).toHaveValue("Mảnh ghép 1200 × 800 mm · Cream + moss green");
 
   const homePage = new HomePage(page);
   await homePage.requestQuotation({ message: "Above the sofa." });
   await homePage.expectRequestSentNotice();
-  expect(submittedPayload).toMatchObject({ product: "manh-ghep", variant: "l-cream-moss", message: "Above the sofa." });
+  expect(submittedPayload).toMatchObject({ product: "Mảnh ghép 1200 × 800 mm · Cream + moss green", message: "Above the sofa." });
 });
 
-test("choosing another piece drops the size and colour of the first one", async ({ page }) => {
-  await page.goto("/en?product=manh-ghep&variant=l-cream-moss#contact");
-  await page.getByRole("radio", { name: "Dòng sông" }).check();
-  await expect(page.locator(".selected-product")).toHaveCount(0);
-  await expect(page.locator('input[name="variant"]')).toHaveCount(0);
+test("another room can be described, and that field is optional", async ({ page }) => {
+  let payload: Record<string, string> = {};
+  await page.route("**/api/quotation", async (route) => {
+    payload = route.request().postDataJSON();
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true }) });
+  });
+  await page.goto("/#contact");
+  const note = page.locator('input[name="roomNote"]');
+  await expect(note).toHaveCount(0);
+  await page.locator('input[name="name"]').fill("Demo");
+  await page.locator('input[name="phone"]').fill("0900 000 000");
+  await page.locator('input[name="product"]').fill("Tranh mới");
+  await page.getByRole("radio", { name: "TP.HCM" }).check();
+  await page.getByRole("radio", { name: "Khác", exact: true }).check();
+  await note.fill("Hành lang");
+  await page.locator(".form-submit").click();
+  await expect(page.getByRole("status")).toBeVisible();
+  expect(payload).toMatchObject({ room: "other", roomNote: "Hành lang" });
+  await expect(note).toHaveCount(0);
+
+  await page.getByRole("radio", { name: "Khác", exact: true }).check();
+  await page.locator(".form-submit").click();
+  await expect(page.locator(".field-error")).toHaveCount(4);
+  await page.getByRole("radio", { name: "Ngủ" }).check();
+  await expect(note).toHaveCount(0);
 });
 
 for (const path of ["/", "/about", "/products", "/products/manh-ghep", "/news", "/en", "/en/products", "/en/products/manh-ghep"]) {

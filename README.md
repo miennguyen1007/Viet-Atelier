@@ -31,5 +31,6 @@ npm run test:e2e
 - Vercel's disk is read-only, so saving is refused there. Either write locally and commit `content/news`, or connect a storage service in `src/lib/news.ts`.
 - `document_images/` holds internal source files, including cost sheets. It is git-ignored and must stay out of `public`.
 - The quotation form sends submissions through the server-side Resend API after email delivery is configured. Add `RESEND_API_KEY`, `QUOTATION_TO_EMAIL`, and `QUOTATION_FROM_EMAIL` to the Vercel project's Production environment variables. The sender domain must be verified with Resend. Never expose the API key in client-side code or commit it to Git.
+- Each enquiry is also sent to Zalo through a Zalo Bot when `ZALO_BOT_TOKEN` and `ZALO_CHAT_ID` are set. Create the bot in Zalo ("Zalo Bot Manager"), put its token in `.env.local`, run `npm run zalo:chat-id` and write to the bot to get the id. Every person who should be notified does the same. Set both in Vercel too. The visitor sees a success message when at least one channel delivers; failures are in the server log.
 - No catalogue PDF was provided, so this template does not claim to offer a catalogue download.
 - Add approved brand assets, product metadata, real project photography, a catalogue PDF, the quotation recipient/workflow, and hosting configuration before production.

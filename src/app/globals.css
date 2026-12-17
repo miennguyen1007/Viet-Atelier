@@ -139,8 +139,7 @@ img { display: block; }
 .quotation-form input:focus, .quotation-form textarea:focus { border-color: var(--brand-red); box-shadow: 0 1px 0 var(--brand-red); }
 .quotation-form input::placeholder, .quotation-form textarea::placeholder { color: var(--ink); opacity: .65; }
 .form-wide { grid-column: 1 / -1; }
-.choice-row { display: flex; flex-wrap: wrap; gap: 18px 28px; }
-.choice-group { grid-column: 1 / -1; min-width: 0; margin: 0; padding: 0; border: 0; }
+.choice-group { min-width: 0; margin: 0; padding: 0; border: 0; }
 .choice-group legend { padding: 0; font-size: 15px; }
 .choices { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .choice-group .field-error { display: block; margin-top: 6px; }
@@ -150,14 +149,14 @@ img { display: block; }
 .choice:hover span { border-color: var(--ink); }
 .choice-group[aria-invalid="true"] .choice span { border-color: var(--brand-red); }
 .choice input:checked + span { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+.quotation-form input::-webkit-calendar-picker-indicator { display: none !important; }
+.quotation-form .room-note { flex: 1 1 200px; width: auto; min-width: 0; }
 .choice input:focus-visible + span { outline: 2px solid var(--brand-red); outline-offset: 2px; }
 .quotation-form [aria-invalid="true"] { border-bottom-color: var(--brand-red); }
 .field-error { color: var(--brand-red); font-size: 14px; line-height: 1.5; }
 .form-submit { width: fit-content; cursor: pointer; }
 .form-notice { grid-column: 1 / -1; margin: 0; padding: 12px 14px; border-left: 2px solid var(--brand-red); background: rgba(255,255,255,.48); color: var(--ink); font-size: 15px; line-height: 1.65; }
-.form-privacy { grid-column: 1 / -1; margin: -10px 0 0; color: var(--ink); font-size: 13px; line-height: 1.6; }
-.selected-product { grid-column: 1 / -1; margin: 0; color: var(--ink); font-size: 15px; }
-.selected-product strong { color: var(--ink); font-weight: 500; }
+.form-privacy { grid-column: 1 / -1; margin: -8px 0 0; color: var(--ink); font-size: 13px; line-height: 1.6; }
 .site-footer { padding: 40px var(--gutter); background: #252520; color: var(--paper); }
 .footer-main { display: grid; grid-template-columns: .7fr 1.4fr .9fr; gap: 30px; align-items: center; }
 .footer-brand { display: flex; width: 144px; height: 96px; align-items: center; justify-content: center; background: var(--paper); }
@@ -381,7 +380,7 @@ img { display: block; }
   .brand-logo { width: 80px; }
   .hero-actions { align-items: flex-start; flex-direction: column; gap: 20px; }
   .quotation-form { grid-template-columns: 1fr; }
-  .form-wide, .choice-group, .form-notice, .form-privacy { grid-column: auto; }
+  .form-wide, .form-notice, .form-privacy { grid-column: auto; }
   .form-submit { width: 100%; }
   .footer-main { grid-template-columns: 1fr; }
   .footer-main > a:last-child { justify-self: start; }

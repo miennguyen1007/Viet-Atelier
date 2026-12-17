@@ -32,8 +32,8 @@ export function ProductCatalog() {
       <section className="catalog-heading">
         <h1>{isVietnamese ? "Sản phẩm" : "Products"}</h1>
         <p className="block-text">{isVietnamese
-          ? "Tranh treo tường nổi khối, mỗi tác phẩm kể một câu chuyện riêng."
-          : "Sculptural wall art, each piece with a story of its own."}</p>
+          ? "Tranh 3D treo tường nổi khối, mỗi tác phẩm kể một câu chuyện riêng."
+          : "Sculptural 3D wall art, each piece with a story of its own."}</p>
       </section>
       <section className="catalog-content collection-layout" aria-label={isVietnamese ? "Danh mục sản phẩm" : "Product catalogue"}>
         {activeCategories.length > 1 && <div className="filter-list" aria-label={isVietnamese ? "Lọc theo danh mục" : "Filter by category"}>

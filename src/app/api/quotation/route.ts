@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { isPhone } from "@/lib/contact-check";
 import { deliveryChoices, roomChoices } from "@/lib/enquiry";
-import { describeVariant, getProduct, getVariant } from "@/lib/products";
+import { deliverEnquiry } from "@/lib/enquiry-delivery";
 
 export async function POST(request: Request) {
   let payload: unknown;
@@ -21,68 +21,35 @@ export async function POST(request: Request) {
   const message = typeof data.message === "string" ? data.message.trim() : "";
   const delivery = deliveryChoices.find((choice) => choice.id === data.delivery);
   const room = roomChoices.find((choice) => choice.id === data.room);
-  const productSlug = typeof data.product === "string" ? data.product.trim() : "";
-  const product = productSlug ? getProduct(productSlug) : undefined;
-  const variantId = typeof data.variant === "string" ? data.variant.trim() : "";
-  const variant = product && variantId ? getVariant(product, variantId) : undefined;
+  const product = typeof data.product === "string" ? data.product.trim() : "";
+  const roomNote = typeof data.roomNote === "string" ? data.roomNote.trim() : "";
 
   if (
     name.length < 1 ||
     name.length > 120 ||
     !isPhone(phone) ||
-    !product ||
+    product.length < 1 ||
+    product.length > 200 ||
+    roomNote.length > 120 ||
     !delivery ||
     !room ||
-    message.length > 5000 ||
-    (variantId && !variant)
+    message.length > 5000
   ) {
     return NextResponse.json({ error: "Please check the submitted details" }, { status: 400 });
   }
 
-  const apiKey = process.env.RESEND_API_KEY;
-  const recipient = process.env.QUOTATION_TO_EMAIL;
-  const sender = process.env.QUOTATION_FROM_EMAIL;
-
-  if (!apiKey || !recipient || !sender) {
-    return NextResponse.json({ error: "Email delivery is not configured" }, { status: 503 });
-  }
-
-  const text = [
-    "A new quotation request was submitted on the VIET ATELIER website.",
+  const outcome = await deliverEnquiry([
+    "KHÁCH GỬI LỜI NHẮN TRÊN WEBSITE",
     "",
-    `Name: ${name}`,
-    `Phone / Zalo: ${phone}`,
-    `Product: ${product.name.vi} (${product.slug})`,
-    ...(variant ? [`Selected options: ${describeVariant(product, variant, "vi")} (${variant.id})`] : []),
-    `Delivery: ${delivery.label.vi}`,
-    `Room: ${room.label.vi}`,
-    ...(message ? ["", "Message:", message] : []),
-  ].join("\n");
+    `Họ tên: ${name}`,
+    `Điện thoại / Zalo: ${phone}`,
+    `Tác phẩm: ${product}`,
+    `Nhận hàng: ${delivery.label.vi}`,
+    `Treo ở phòng: ${room.label.vi}${room.id === "other" && roomNote ? ` (${roomNote})` : ""}`,
+    ...(message ? ["", "Lời nhắn:", message] : []),
+  ].join("\n"));
 
-  try {
-    const response = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        from: `VIET ATELIER <${sender}>`,
-        to: [recipient],
-        subject: "New quotation request — VIET ATELIER",
-        text,
-      }),
-      signal: AbortSignal.timeout(10_000),
-    });
-
-    if (!response.ok) {
-      console.error(`Resend rejected a quotation email (HTTP ${response.status})`);
-      return NextResponse.json({ error: "Email delivery failed" }, { status: 502 });
-    }
-  } catch (error) {
-    console.error("Could not reach Resend to send a quotation email", error);
-    return NextResponse.json({ error: "Email delivery failed" }, { status: 502 });
-  }
-
+  if (outcome === "not-configured") return NextResponse.json({ error: "Delivery is not configured" }, { status: 503 });
+  if (outcome === "failed") return NextResponse.json({ error: "Delivery failed" }, { status: 502 });
   return NextResponse.json({ ok: true });
 }

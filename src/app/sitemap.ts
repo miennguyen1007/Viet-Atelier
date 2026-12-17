@@ -15,7 +15,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     (translated ? (["vi", "en"] as const) : (["vi"] as const)).map((locale) => ({
       url: address(locale, path),
       lastModified,
-      alternates: translated ? { languages: { vi: address("vi", path), en: address("en", path) } } : undefined,
+      alternates: translated ? { languages: { vi: address("vi", path), en: address("en", path), "x-default": address("en", path) } } : undefined,
     }));
 
   return [

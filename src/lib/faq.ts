@@ -13,7 +13,15 @@ export function getFaq(locale: Locale): { question: string; answer: string }[] {
     `${product.name[locale]}${product.variants.length > 1 ? ` ${size(variant.size)}` : ""}: ${variant.leadTime[locale]}.`)).join(" ");
   const warranties = [...new Set(products.map((product) => product.warranty[locale]))].join(", ");
 
+  const depths = [...new Set(products.flatMap((product) => product.variants.map((variant) => variant.size.depth)))].join(" / ");
+
   return [
+    {
+      question: vi ? "Tranh 3D của VIET ATELIER là tranh in hay tranh nổi khối?" : "Is your 3D wall art printed or sculptural?",
+      answer: vi
+        ? `Đây là tranh nổi khối, có chiều sâu thật ${depths} mm, không phải tranh in hay tranh dán tường 3D.`
+        : `It is sculptural, with a real depth of ${depths} mm. It is not a 3D print-effect poster or wallpaper.`,
+    },
     { question: vi ? "Tranh được làm từ chất liệu gì?" : "What are the pieces made of?", answer: materials },
     { question: vi ? "Tranh có những kích thước nào?" : "Which sizes are there?", answer: sizes },
     { question: vi ? "Thời gian thực hiện bao lâu?" : "How long does a piece take?", answer: times },
