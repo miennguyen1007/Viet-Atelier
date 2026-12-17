@@ -5,7 +5,7 @@ type Choice = { id: string; label: LocalizedText };
 /** Where the piece is delivered. Shared by the form and the API, which only accepts these ids. */
 export const deliveryChoices: Choice[] = [
   { id: "hcm", label: { en: "HCM City", vi: "TP.HCM" } },
-  { id: "other", label: { en: "Other province", vi: "Tỉnh khác" } },
+  { id: "other", label: { en: "Elsewhere", vi: "Tỉnh khác" } },
 ];
 
 /** The room the piece is meant for. */

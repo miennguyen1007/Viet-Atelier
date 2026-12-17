@@ -21,8 +21,8 @@ export class HomePage {
     const form = this.quotationForm;
     await form.locator('input[name="name"]').fill("Demo Visitor");
     await form.locator('input[name="phone"]').fill("0900 000 000");
-    if (product) await form.getByRole("radio", { name: product }).check();
-    await form.getByRole("radio", { name: "Other province" }).check();
+    if (product) await form.locator('input[name="product"]').fill(product);
+    await form.getByRole("radio", { name: "Elsewhere" }).check();
     await form.getByRole("radio", { name: "Bedroom" }).check();
     if (message) await form.locator('textarea[name="message"]').fill(message);
     await form.locator('button[type="submit"]').click();

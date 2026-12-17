@@ -38,7 +38,7 @@ export function HomeContent() {
 
       <section className="screen section collection-layout" id="featured">
         <div className="collection-intro">
-          <div><span className="eyebrow">{isVietnamese ? "TUYỂN CHỌN" : "SELECTED OBJECTS"}</span><h2 className="block-title">{isVietnamese ? "Bộ sưu tập" : "The collection"}</h2></div>
+          <div><span className="eyebrow">{isVietnamese ? "TRANH 3D TREO TƯỜNG NỔI KHỐI" : "SCULPTURAL 3D WALL ART"}</span><h2 className="block-title">{isVietnamese ? "Bộ sưu tập" : "The collection"}</h2></div>
           <Link className="text-link" href={localHref(locale, "/products")}>{isVietnamese ? "Xem tất cả sản phẩm" : "View all products"} <span aria-hidden="true">↗</span></Link>
         </div>
         <div className="product-grid">
@@ -48,7 +48,7 @@ export function HomeContent() {
 
       <section className="screen editorial-section" id="projects">
         <div className="editorial-image">
-          <Image alt={isVietnamese ? "Tranh treo tường nổi khối Mảnh ghép trong phòng khách — phối cảnh minh hoạ" : "Mảnh ghép sculptural wall art in a living room — illustrative setting"} fill sizes="(max-width: 800px) 100vw, 50vw" src="/images/products/manh-ghep/living-day.webp" />
+          <Image alt={isVietnamese ? "Tranh 3D treo tường nổi khối Mảnh ghép trong phòng khách — phối cảnh minh hoạ" : "Mảnh ghép sculptural wall art in a living room — illustrative setting"} fill sizes="(max-width: 800px) 100vw, 50vw" src="/images/products/manh-ghep/living-day.webp" />
           <span className="image-reference-tag">{isVietnamese ? "Phối cảnh minh hoạ" : "Illustrative setting"}</span>
         </div>
         <div className="editorial-copy">

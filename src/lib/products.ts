@@ -9,7 +9,7 @@ export const categoryLabels: Record<ProductCategory, LocalizedText> = {
 /** The full name of what is sold, for headings, picture descriptions and search engines. */
 export const categoryTitles: Record<ProductCategory, LocalizedText> = {
   lighting: { en: "Decorative lighting", vi: "Đèn trang trí" },
-  "wall-art": { en: "Sculptural wall art", vi: "Tranh treo tường nổi khối" },
+  "wall-art": { en: "Sculptural 3D wall art", vi: "Tranh 3D treo tường nổi khối" },
 };
 
 export type ProductMedia = {
