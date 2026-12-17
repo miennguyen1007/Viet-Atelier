@@ -185,6 +185,7 @@ test("contact section provides the tappable phone number", async ({ page }) => {
     expect(new Set(await links.evaluateAll((items) => items.map((item) => item.getBoundingClientRect().top))).size, `logos on one row at ${width}px`).toBe(1);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   }
+  await expect(page.getByRole("link", { name: /Instagram/ })).toHaveAttribute("href", "https://www.instagram.com/vietatelier.vn/");
   await expect(page.locator(".contact-address")).toContainText("Huỳnh Tấn Phát, Nhà Bè");
   await expect(page.locator(".site-footer")).not.toContainText("©");
   await page.goto("/en/products/dong-song");

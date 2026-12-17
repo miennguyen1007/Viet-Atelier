@@ -7,7 +7,7 @@ export const company = {
   zalo: "https://zalo.me/0901462897",
   email: "atelierviet@gmail.com",
   facebook: "https://www.facebook.com/share/1Tju9YgVaZ/",
-  instagram: "https://www.instagram.com/viet.atelier.stud/",
+  instagram: "https://www.instagram.com/vietatelier.vn/",
   address: {
     vi: "Huỳnh Tấn Phát, Nhà Bè, TP. Hồ Chí Minh",
     en: "Huỳnh Tấn Phát, Nhà Bè, Ho Chi Minh City",
