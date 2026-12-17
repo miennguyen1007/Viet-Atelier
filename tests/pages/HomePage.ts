@@ -16,11 +16,16 @@ export class HomePage {
     await this.page.goto(address);
   }
 
-  async requestQuotation(name: string, email: string, message: string) {
-    await this.quotationForm.locator('input[name="name"]').fill(name);
-    await this.quotationForm.locator('input[name="email"]').fill(email);
-    await this.quotationForm.locator('textarea[name="message"]').fill(message);
-    await this.quotationForm.locator('button[type="submit"]').click();
+  /** Leave the product out when the page has already chosen it. */
+  async requestQuotation({ product, message }: { product?: string; message?: string } = {}) {
+    const form = this.quotationForm;
+    await form.locator('input[name="name"]').fill("Demo Visitor");
+    await form.locator('input[name="phone"]').fill("0900 000 000");
+    if (product) await form.getByRole("radio", { name: product }).check();
+    await form.getByRole("radio", { name: "Other province" }).check();
+    await form.getByRole("radio", { name: "Bedroom" }).check();
+    if (message) await form.locator('textarea[name="message"]').fill(message);
+    await form.locator('button[type="submit"]').click();
   }
 
   async expectRequestSentNotice() {

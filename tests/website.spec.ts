@@ -159,13 +159,10 @@ test("quotation form sends the request to the email API and confirms success", a
   await expect(page.getByRole("img", { name: "VIET ATELIER" }).first()).toBeVisible();
   await expect(homePage.heroHeading).toContainText("you long to come home");
 
-  await homePage.requestQuotation("Demo Visitor", "visitor@example.com", "Looking for lighting for a hotel.");
+  await homePage.requestQuotation({ product: "Mảnh ghép" });
   await homePage.expectRequestSentNotice();
-  expect(submittedPayload).toEqual({
-    name: "Demo Visitor",
-    email: "visitor@example.com",
-    message: "Looking for lighting for a hotel.",
-  });
+  expect(submittedPayload).toEqual({ name: "Demo Visitor", phone: "0900 000 000", product: "manh-ghep", delivery: "other", room: "bedroom" });
+  await expect(page.locator('.quotation-form input[type="radio"]:checked')).toHaveCount(0);
 });
 
 test("quotation API rejects incomplete details", async ({ page }) => {
@@ -199,40 +196,30 @@ test("empty or wrong form fields are explained in the language shown on the page
   await page.goto("/#contact");
   const errors = page.locator(".field-error");
   await page.locator(".form-submit").click();
-  await expect(errors).toHaveText(["Vui lòng nhập họ và tên.", "Vui lòng để lại số điện thoại hoặc email.", "Vui lòng cho biết bạn đang tìm kiếm điều gì."]);
+  await expect(errors).toHaveText(["Vui lòng nhập họ và tên.", "Vui lòng nhập số điện thoại.", "Vui lòng chọn tác phẩm.", "Vui lòng chọn nơi nhận hàng.", "Vui lòng chọn phòng."]);
   await expect(page.locator('input[name="name"]')).toBeFocused();
 
   await page.locator('input[name="name"]').fill("Demo");
-  await page.locator('textarea[name="message"]').fill("Hello");
   await page.locator('input[name="phone"]').fill("12");
-  await page.locator('input[name="email"]').fill("not-an-email");
+  await page.getByRole("radio", { name: "Dòng sông" }).check();
+  await page.getByRole("radio", { name: "TP.HCM" }).check();
   await page.locator(".form-submit").click();
-  await expect(errors).toHaveText(["Số điện thoại chưa đúng.", "Email chưa đúng, ví dụ: name@example.com."]);
+  await expect(errors).toHaveText(["Số điện thoại chưa đúng.", "Vui lòng chọn phòng."]);
 
   await page.goto("/en#contact");
   await page.locator(".form-submit").click();
-  await expect(errors).toHaveText(["Please enter your name.", "Please leave a phone number or an email.", "Please tell us what you are looking for."]);
+  await expect(errors).toHaveText(["Please enter your name.", "Please enter your phone number.", "Please choose a piece.", "Please choose where to deliver.", "Please choose a room."]);
   expect(sent).toBe(false);
 });
 
-test("a phone number without an email is enough to send a message", async ({ page }) => {
-  let payload: Record<string, string> = {};
-  await page.route("**/api/quotation", async (route) => {
-    payload = route.request().postDataJSON();
-    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true }) });
-  });
-  const homePage = new HomePage(page);
-  await homePage.open();
-  await page.locator('input[name="phone"]').fill("0900 000 000");
-  await homePage.requestQuotation("Demo Visitor", "", "Hello");
-  await homePage.expectRequestSentNotice();
-  expect(payload).toEqual({ name: "Demo Visitor", phone: "0900 000 000", message: "Hello" });
-
-  // The server applies the same rule; 503 means the details were accepted but no email service is set up.
-  const post = (data: object) => page.request.post("/api/quotation", { data: { name: "Demo", message: "Hi", ...data } });
-  expect((await post({})).status()).toBe(400);
-  expect((await post({ phone: "0900\r\n000000" })).status()).toBe(400);
-  if (!process.env.RESEND_API_KEY) expect((await post({ phone: "0900 000 000" })).status()).toBe(503);
+test("the server requires the same details as the form", async ({ page }) => {
+  const complete = { name: "Demo", phone: "0900 000 000", product: "dong-song", delivery: "hcm", room: "living" };
+  const post = (changes: object) => page.request.post("/api/quotation", { data: { ...complete, ...changes } });
+  for (const changes of [{ name: "" }, { phone: undefined }, { phone: "0900\r\n000000" }, { product: undefined }, { delivery: "moon" }, { room: undefined }, { product: "manh-ghep", variant: "xl-gold" }]) {
+    expect((await post(changes)).status(), JSON.stringify(changes)).toBe(400);
+  }
+  // 503 means the details were accepted but no email service is set up.
+  if (!process.env.RESEND_API_KEY) expect((await post({})).status()).toBe(503);
 });
 
 test("quotation form reports a delivery failure without claiming it was sent", async ({ page }) => {
@@ -242,7 +229,7 @@ test("quotation form reports a delivery failure without claiming it was sent", a
 
   const homePage = new HomePage(page);
   await homePage.open();
-  await homePage.requestQuotation("Demo Visitor", "visitor@example.com", "Looking for lighting for a hotel.");
+  await homePage.requestQuotation({ product: "Mảnh ghép" });
 
   await expect(homePage.quotationForm.getByRole("alert")).toContainText("could not be sent");
   await expect(homePage.quotationForm.locator('button[type="submit"]')).toBeEnabled();
@@ -354,7 +341,7 @@ test("switching language keeps the page and the chosen product", async ({ page }
   await page.goto("/en?product=dong-song#contact");
   await page.getByRole("link", { name: "VI", exact: true }).click();
   await expect(page).toHaveURL(/\/\?product=dong-song#contact$/);
-  await expect(page.locator(".selected-product")).toContainText("Dòng sông");
+  await expect(page.getByRole("radio", { name: "Dòng sông" })).toBeChecked();
 });
 
 test("unknown addresses show a not-found page in the right language", async ({ page }) => {
@@ -401,19 +388,20 @@ test("quotation request carries the selected product and options", async ({ page
     await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true }) });
   });
   await page.goto("/en?product=manh-ghep&variant=l-cream-moss#contact");
-  await expect(page.locator(".selected-product")).toContainText("Mảnh ghép — 1200 × 800 mm · Cream + moss green");
+  await expect(page.locator(".selected-product")).toContainText("1200 × 800 mm · Cream + moss green");
+  await expect(page.getByRole("radio", { name: "Mảnh ghép" })).toBeChecked();
 
   const homePage = new HomePage(page);
-  await homePage.requestQuotation("Demo Visitor", "visitor@example.com", "For my living room.");
+  await homePage.requestQuotation({ message: "Above the sofa." });
   await homePage.expectRequestSentNotice();
-  expect(submittedPayload).toMatchObject({ product: "manh-ghep", variant: "l-cream-moss" });
+  expect(submittedPayload).toMatchObject({ product: "manh-ghep", variant: "l-cream-moss", message: "Above the sofa." });
 });
 
-test("quotation API rejects an option that is not made", async ({ page }) => {
-  const response = await page.request.post("/api/quotation", {
-    data: { name: "Demo", email: "visitor@example.com", message: "Hi", product: "manh-ghep", variant: "xl-gold" },
-  });
-  expect(response.status()).toBe(400);
+test("choosing another piece drops the size and colour of the first one", async ({ page }) => {
+  await page.goto("/en?product=manh-ghep&variant=l-cream-moss#contact");
+  await page.getByRole("radio", { name: "Dòng sông" }).check();
+  await expect(page.locator(".selected-product")).toHaveCount(0);
+  await expect(page.locator('input[name="variant"]')).toHaveCount(0);
 });
 
 for (const path of ["/", "/about", "/products", "/products/manh-ghep", "/news", "/en", "/en/products", "/en/products/manh-ghep"]) {

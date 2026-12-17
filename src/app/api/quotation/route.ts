@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { isEmail, isPhone } from "@/lib/contact-check";
+import { isPhone } from "@/lib/contact-check";
+import { deliveryChoices, roomChoices } from "@/lib/enquiry";
 import { describeVariant, getProduct, getVariant } from "@/lib/products";
 
 export async function POST(request: Request) {
@@ -16,9 +17,10 @@ export async function POST(request: Request) {
 
   const data = payload as Record<string, unknown>;
   const name = typeof data.name === "string" ? data.name.trim() : "";
-  const email = typeof data.email === "string" ? data.email.trim() : "";
   const phone = typeof data.phone === "string" ? data.phone.trim() : "";
   const message = typeof data.message === "string" ? data.message.trim() : "";
+  const delivery = deliveryChoices.find((choice) => choice.id === data.delivery);
+  const room = roomChoices.find((choice) => choice.id === data.room);
   const productSlug = typeof data.product === "string" ? data.product.trim() : "";
   const product = productSlug ? getProduct(productSlug) : undefined;
   const variantId = typeof data.variant === "string" ? data.variant.trim() : "";
@@ -27,12 +29,11 @@ export async function POST(request: Request) {
   if (
     name.length < 1 ||
     name.length > 120 ||
-    (!email && !phone) ||
-    (email && !isEmail(email)) ||
-    (phone && !isPhone(phone)) ||
-    message.length < 1 ||
+    !isPhone(phone) ||
+    !product ||
+    !delivery ||
+    !room ||
     message.length > 5000 ||
-    (productSlug && !product) ||
     (variantId && !variant)
   ) {
     return NextResponse.json({ error: "Please check the submitted details" }, { status: 400 });
@@ -50,13 +51,12 @@ export async function POST(request: Request) {
     "A new quotation request was submitted on the VIET ATELIER website.",
     "",
     `Name: ${name}`,
-    ...(email ? [`Email: ${email}`] : []),
-    ...(phone ? [`Phone / Zalo: ${phone}`] : []),
-    ...(product ? [`Product: ${product.name.en} / ${product.name.vi} (${product.slug})`] : []),
-    ...(product && variant ? [`Selected options: ${describeVariant(product, variant, "vi")} (${variant.id})`] : []),
-    "",
-    "Message:",
-    message,
+    `Phone / Zalo: ${phone}`,
+    `Product: ${product.name.vi} (${product.slug})`,
+    ...(variant ? [`Selected options: ${describeVariant(product, variant, "vi")} (${variant.id})`] : []),
+    `Delivery: ${delivery.label.vi}`,
+    `Room: ${room.label.vi}`,
+    ...(message ? ["", "Message:", message] : []),
   ].join("\n");
 
   try {
@@ -69,7 +69,6 @@ export async function POST(request: Request) {
       body: JSON.stringify({
         from: `VIET ATELIER <${sender}>`,
         to: [recipient],
-        reply_to: email || undefined,
         subject: "New quotation request — VIET ATELIER",
         text,
       }),

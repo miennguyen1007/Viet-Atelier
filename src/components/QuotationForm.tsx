@@ -4,32 +4,34 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { useEffect } from "react";
 import { useLanguage } from "@/components/LanguageProvider";
-import { isEmail, isPhone } from "@/lib/contact-check";
-import { describeVariant, getProduct, getVariant } from "@/lib/products";
+import { isPhone } from "@/lib/contact-check";
+import { deliveryChoices, roomChoices } from "@/lib/enquiry";
+import { describeVariant, getProduct, getVariant, products } from "@/lib/products";
 
-type FieldName = "name" | "phone" | "email" | "message";
-type FieldError = "nameMissing" | "contactMissing" | "phoneInvalid" | "emailInvalid" | "messageMissing";
+type FieldName = "name" | "phone" | "product" | "delivery" | "room";
+type FieldError = "nameMissing" | "phoneMissing" | "phoneInvalid" | "productMissing" | "deliveryMissing" | "roomMissing";
 
 // Shown by the website itself: the browser's own messages follow the browser language, not the VI/EN switch.
 const errorText: Record<FieldError, { en: string; vi: string }> = {
   nameMissing: { en: "Please enter your name.", vi: "Vui lòng nhập họ và tên." },
-  contactMissing: { en: "Please leave a phone number or an email.", vi: "Vui lòng để lại số điện thoại hoặc email." },
+  phoneMissing: { en: "Please enter your phone number.", vi: "Vui lòng nhập số điện thoại." },
   phoneInvalid: { en: "Please check your phone number.", vi: "Số điện thoại chưa đúng." },
-  emailInvalid: { en: "Please check your email, for example name@example.com.", vi: "Email chưa đúng, ví dụ: name@example.com." },
-  messageMissing: { en: "Please tell us what you are looking for.", vi: "Vui lòng cho biết bạn đang tìm kiếm điều gì." },
+  productMissing: { en: "Please choose a piece.", vi: "Vui lòng chọn tác phẩm." },
+  deliveryMissing: { en: "Please choose where to deliver.", vi: "Vui lòng chọn nơi nhận hàng." },
+  roomMissing: { en: "Please choose a room.", vi: "Vui lòng chọn phòng." },
 };
 
-const fieldNames: FieldName[] = ["name", "phone", "email", "message"];
+const fieldNames: FieldName[] = ["name", "phone", "product", "delivery", "room"];
 
-/** One way to reply is enough: a phone number or an email. */
 function checkForm(form: HTMLFormElement): Partial<Record<FieldName, FieldError>> {
-  const field = (name: FieldName) => form.elements.namedItem(name) as HTMLInputElement;
-  const value = (name: FieldName) => field(name).value.trim();
+  const data = new FormData(form);
+  const value = (name: FieldName) => String(data.get(name) ?? "").trim();
   return {
     name: value("name") ? undefined : "nameMissing",
-    phone: !value("phone") && !value("email") ? "contactMissing" : value("phone") && !isPhone(value("phone")) ? "phoneInvalid" : undefined,
-    email: value("email") && !isEmail(value("email")) ? "emailInvalid" : undefined,
-    message: value("message") ? undefined : "messageMissing",
+    phone: !value("phone") ? "phoneMissing" : !isPhone(value("phone")) ? "phoneInvalid" : undefined,
+    product: value("product") ? undefined : "productMissing",
+    delivery: value("delivery") ? undefined : "deliveryMissing",
+    room: value("room") ? undefined : "roomMissing",
   };
 }
 
@@ -57,7 +59,7 @@ export function QuotationForm() {
     const firstWrong = fieldNames.find((name) => found[name]);
     if (firstWrong) {
       setStatus("idle");
-      (form.elements.namedItem(firstWrong) as HTMLElement).focus();
+      form.querySelector<HTMLInputElement>(`[name="${firstWrong}"]`)?.focus();
       return;
     }
 
@@ -70,11 +72,12 @@ export function QuotationForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name: formData.get("name"),
-          email: formData.get("email") || undefined,
-          phone: formData.get("phone") || undefined,
-          message: formData.get("message"),
-          product: formData.get("product") || undefined,
+          phone: formData.get("phone"),
+          product: formData.get("product"),
           variant: formData.get("variant") || undefined,
+          delivery: formData.get("delivery"),
+          room: formData.get("room"),
+          message: formData.get("message") || undefined,
         }),
       });
 
@@ -84,6 +87,8 @@ export function QuotationForm() {
 
       setStatus("success");
       form.reset();
+      setSelectedProductSlug("");
+      setSelectedVariantId("");
     } catch {
       setStatus("error");
     }
@@ -98,13 +103,12 @@ export function QuotationForm() {
       ? (isVietnamese ? "Chưa gửi được lời nhắn. Vui lòng thử lại sau." : "Your message could not be sent. Please try again later.")
       : "";
 
-  /** Links a field to its message and clears the message once the visitor types. */
+  /** Links a field to its message and clears the message once the visitor answers. */
   const errorProps = (name: FieldName) => ({
     "aria-describedby": errors[name] ? `${name}-error` : undefined,
     "aria-invalid": Boolean(errors[name]),
     onInput: () => {
-      const cleared = name === "email" && errors.phone === "contactMissing" ? { phone: undefined } : {};
-      if (errors[name] || errors.phone === "contactMissing") setErrors({ ...errors, ...cleared, [name]: undefined });
+      if (errors[name]) setErrors({ ...errors, [name]: undefined });
     },
   });
   const errorMessage = (name: FieldName) => {
@@ -112,39 +116,64 @@ export function QuotationForm() {
     return error && <span className="field-error" id={`${name}-error`}>{errorText[error][locale]}</span>;
   };
 
+  const requiredMark = <span aria-hidden="true" className="required-mark"> *</span>;
+  const choiceGroup = (name: FieldName, question: string, choices: { id: string; label: { en: string; vi: string } }[], selected?: { value: string; onSelect: (id: string) => void }) => (
+    <fieldset {...errorProps(name)} aria-required="true" className="choice-group" role="radiogroup">
+      <legend>{question}{requiredMark}</legend>
+      <div className="choices">
+        {choices.map((choice) => (
+          <label className="choice" key={choice.id}>
+            <input
+              name={name}
+              type="radio"
+              value={choice.id}
+              {...(selected && { checked: selected.value === choice.id, onChange: () => selected.onSelect(choice.id) })}
+            />
+            <span>{choice.label[locale]}</span>
+          </label>
+        ))}
+      </div>
+      {errorMessage(name)}
+    </fieldset>
+  );
+
   return (
     <form aria-busy={status === "sending"} className="quotation-form" noValidate onSubmit={handleSubmit}>
-      {selectedProduct && <>
-        <p className="selected-product">{isVietnamese ? "Sản phẩm bạn quan tâm:" : "Product of interest:"} <strong>{selectedProduct.name[locale]}{selectedVariant && ` — ${describeVariant(selectedProduct, selectedVariant, locale)}`}</strong></p>
-        <input name="product" type="hidden" value={selectedProduct.slug} />
-        {selectedVariant && <input name="variant" type="hidden" value={selectedVariant.id} />}
-      </>}
-      <label className="form-wide">
-        <span>{isVietnamese ? "Họ và tên" : "Your name"}<span aria-hidden="true" className="required-mark"> *</span></span>
-        <input {...errorProps("name")} autoComplete="name" name="name" placeholder={isVietnamese ? "Tên của bạn" : "Your name"} required />
+      <label>
+        <span>{isVietnamese ? "Họ và tên" : "Your name"}{requiredMark}</span>
+        <input {...errorProps("name")} autoComplete="name" maxLength={120} name="name" placeholder={isVietnamese ? "Tên của bạn" : "Your name"} required />
         {errorMessage("name")}
       </label>
       <label>
-        <span>{isVietnamese ? "Điện thoại / Zalo" : "Phone / Zalo"}<span aria-hidden="true" className="required-mark"> *</span></span>
-        <input {...errorProps("phone")} autoComplete="tel" maxLength={30} name="phone" placeholder={isVietnamese ? "Số điện thoại của bạn" : "Your phone number"} type="tel" />
+        <span>{isVietnamese ? "Điện thoại / Zalo" : "Phone / Zalo"}{requiredMark}</span>
+        <input {...errorProps("phone")} autoComplete="tel" maxLength={30} name="phone" placeholder={isVietnamese ? "Số điện thoại của bạn" : "Your phone number"} required type="tel" />
         {errorMessage("phone")}
       </label>
-      <label>
-        {isVietnamese ? "hoặc Email" : "or Email"}
-        <input {...errorProps("email")} autoComplete="email" name="email" placeholder="name@example.com" type="email" />
-        {errorMessage("email")}
-      </label>
-      <label className="form-wide">
-        <span>{isVietnamese ? "Bạn đang tìm kiếm điều gì?" : "What are you looking for?"}<span aria-hidden="true" className="required-mark"> *</span></span>
-        <textarea {...errorProps("message")} name="message" placeholder={isVietnamese ? "Tác phẩm bạn thích, căn phòng bạn muốn treo..." : "A piece you like, the room you have in mind..."} required rows={3} />
-        {errorMessage("message")}
-      </label>
+      <div className="form-wide choice-row">
+        {choiceGroup(
+          "product",
+          isVietnamese ? "Tác phẩm quan tâm" : "Piece of interest",
+          products.map((product) => ({ id: product.slug, label: product.name })),
+          // The size and colour came with the piece from its page, so another piece drops them.
+          { value: selectedProductSlug, onSelect: (slug) => { setSelectedProductSlug(slug); setSelectedVariantId(""); } },
+        )}
+        {choiceGroup("delivery", isVietnamese ? "Nhận hàng ở đâu" : "Where should we deliver", deliveryChoices)}
+      </div>
+      {selectedProduct && selectedVariant && <>
+        <p className="selected-product">{isVietnamese ? "Lựa chọn của bạn:" : "Your selection:"} <strong>{describeVariant(selectedProduct, selectedVariant, locale)}</strong></p>
+        <input name="variant" type="hidden" value={selectedVariant.id} />
+      </>}
+      {choiceGroup("room", isVietnamese ? "Treo ở phòng nào" : "Which room is it for", roomChoices)}
       <button className="button button-dark form-submit" disabled={status === "sending"} type="submit">
         {status === "sending"
           ? (isVietnamese ? "Đang gửi..." : "Sending...")
           : (isVietnamese ? "Gửi lời nhắn" : "Send message")} <span aria-hidden="true">↗</span>
       </button>
       {notice && <p aria-live={status === "error" ? "assertive" : "polite"} className="form-notice" role={status === "error" ? "alert" : "status"}>{notice}</p>}
+      <label className="form-wide">
+        {isVietnamese ? "Lời nhắn (không bắt buộc)" : "Message (optional)"}
+        <textarea maxLength={5000} name="message" placeholder={isVietnamese ? "Gửi ảnh góc tường qua Zalo để mình ướm thử miễn phí" : "Send a photo of your wall on Zalo and we will mock it up for free"} rows={2} />
+      </label>
       <p className="form-privacy">
         {isVietnamese
           ? "Thông tin của bạn chỉ dùng để phản hồi lời nhắn này."
