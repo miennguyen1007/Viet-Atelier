@@ -324,7 +324,7 @@ test("search engines get a sitemap, robots file, icons and facts about each artw
     expect((await request.get(icon!)).status()).toBe(200);
   }
   const readData = async () => (await page.locator('script[type="application/ld+json"]').allTextContents()).map((text) => JSON.parse(text));
-  const product = (await readData()).flatMap((data) => data["@graph"] ?? []).find((item) => item["@type"] === "Product");
+  const product = (await readData()).flatMap((data) => data["@graph"] ?? []).find((item) => item["@type"] === "VisualArtwork");
   expect(product.name).toBe("Tranh 3D treo tường nổi khối Dòng sông");
   expect(product.size).toEqual(["900 × 600 × 35 mm"]);
   for (const image of product.image) expect((await request.get(new URL(image).pathname)).status()).toBe(200);
