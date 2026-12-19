@@ -28,8 +28,7 @@ export function pageMetadata({ locale, title, description, path, image = "/image
     description,
     alternates: {
       canonical: url,
-      // Searches in any language other than Vietnamese are shown the English page.
-      languages: translated ? { vi: path, en: localHref("en", path), "x-default": localHref("en", path) } : undefined,
+      languages: translated ? { vi: path, en: localHref("en", path), "x-default": path } : undefined,
     },
     openGraph: { type: "website", siteName: "VIET ATELIER", locale: locale === "vi" ? "vi_VN" : "en_US", title, description, url, images: [image] },
     twitter: { card: "summary_large_image", title, description, images: [image] },
@@ -39,7 +38,7 @@ export function pageMetadata({ locale, title, description, path, image = "/image
 const pages = {
   home: {
     path: "/",
-    vi: ["Tranh 3D, tranh treo tường khối nổi — VIET ATELIER", "Tranh 3D, tranh gỗ nổi khối và đồ trang trí (decor) mang tinh thần Việt, cho tổ ấm là nơi bạn muốn trở về. Giao hàng toàn quốc."],
+    vi: ["Tranh gỗ nổi khối treo tường mang tinh thần Việt — VIET ATELIER", "Tranh 3D, tranh gỗ nổi khối và đồ trang trí (decor) mang tinh thần Việt, cho tổ ấm là nơi bạn muốn trở về. Giao hàng toàn quốc."],
     en: ["3D wall art and wood wall sculptures from Vietnam — VIET ATELIER", "Sculptural 3D wall art and home decor from Vietnam, with pieces in natural wood. Made for modern living, for a home you long to come back to."],
   },
   about: {
@@ -49,8 +48,13 @@ const pages = {
   },
   products: {
     path: "/products",
-    vi: ["Tranh treo tường 3D cho phòng khách, phòng ngủ — VIET ATELIER", "Tranh trang trí 3D nổi khối, có tranh gỗ tự nhiên, cho phòng khách, phòng ngủ, phòng làm việc. Mỗi tác phẩm kể một câu chuyện riêng. Giao hàng toàn quốc."],
+    vi: ["Tranh gỗ treo tường cho phòng khách, phòng ngủ — VIET ATELIER", "Tranh trang trí 3D nổi khối, có tranh gỗ tự nhiên, cho phòng khách, phòng ngủ, phòng làm việc. Mỗi tác phẩm kể một câu chuyện riêng. Giao hàng toàn quốc."],
     en: ["Wooden and sculptural 3D wall art for your home — VIET ATELIER", "Textured 3D wall art and wall sculptures for the living room, bedroom and workspace, some in natural wood. Each piece has a story of its own."],
+  },
+  policies: {
+    path: "/chinh-sach",
+    vi: ["Chính sách đặt hàng, giao hàng và bảo hành — VIET ATELIER", "Ướm thử miễn phí, đặt hàng và thời gian làm, đặt cọc, giao hàng toàn quốc, bảo hành 12 tháng cho tranh gỗ nổi khối VIET ATELIER."],
+    en: ["Ordering, delivery and warranty policy — VIET ATELIER", "Free mock-ups, ordering and production time, deposits, delivery across Vietnam and a 12-month warranty for VIET ATELIER wall art."],
   },
   news: {
     path: "/news",

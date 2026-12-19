@@ -187,6 +187,7 @@ test("contact section provides the tappable phone number", async ({ page }) => {
   }
   await expect(page.getByRole("link", { name: /Instagram/ })).toHaveAttribute("href", "https://www.instagram.com/vietatelier.vn/");
   await expect(page.locator(".contact-address")).toContainText("Huỳnh Tấn Phát, Nhà Bè");
+  await expect(page.locator(".contact-address a")).toHaveAttribute("href", /maps\.google\.com\/\?cid=/);
   await expect(page.locator(".site-footer")).not.toContainText("©");
   await page.goto("/en/products/dong-song");
   await expect(page.locator(".spec-list")).toContainText("Anywhere in Vietnam");
@@ -284,7 +285,8 @@ test("gallery opens on room views and the story sits under the name", async ({ p
   await new ProductPage(page).open("manh-ghep", "vi");
   await expect(page.locator(".gallery-tabs button")).toHaveText(["Phối cảnh", "Hình ảnh", "Video"]);
   await expect(page.locator(".gallery-tabs button[aria-pressed=true]")).toHaveText("Phối cảnh");
-  await expect(page.locator("h1 + p")).toContainText("Những mảnh ghép gỗ, có mảnh nằm ngang");
+  await expect(page.locator(".detail-price")).toContainText("2.790.000đ");
+  await expect(page.locator(".detail-price + p")).toContainText("Những mảnh ghép gỗ, có mảnh nằm ngang");
   await expect(page.getByText("Những mảnh ghép gỗ, có mảnh nằm ngang")).toHaveCount(1);
   await expect(page.getByText(/Một chút tĩnh lặng/)).toBeHidden();
   await page.getByRole("button", { name: "Đọc tiếp" }).click();
@@ -293,15 +295,17 @@ test("gallery opens on room views and the story sits under the name", async ({ p
 
 test("every page has its own title, address, language versions and share picture", async ({ page }) => {
   const titles = new Set<string>();
-  const paths = ["/", "/about", "/products", "/products/dong-song", "/products/manh-ghep", "/products/diem-nhan", "/news"];
-  for (const path of paths.flatMap((path) => [path, `/en${path === "/" ? "" : path}`])) {
+  const paths = ["/", "/about", "/products", "/products/dong-song", "/products/manh-ghep", "/products/diem-nhan", "/news", "/chinh-sach"];
+  const english = (path: string) => path === "/" ? "/en" : path === "/chinh-sach" ? "/en/policies" : `/en${path}`;
+  for (const [vietnamese, path] of paths.flatMap((path) => [[path, path], [path, english(path)]])) {
     await page.goto(path);
     titles.add(await page.title());
     const pathOf = async (selector: string) => new URL((await page.locator(selector).getAttribute("href"))!).pathname;
     expect(await pathOf('link[rel="canonical"]')).toBe(path);
-    const vietnamese = path.replace(/^\/en/, "") || "/";
     expect(await pathOf('link[hreflang="vi"]')).toBe(vietnamese);
-    expect(await pathOf('link[hreflang="en"]')).toBe(`/en${vietnamese === "/" ? "" : vietnamese}`);
+    expect(await pathOf('link[hreflang="en"]')).toBe(english(vietnamese));
+    // Searches in other languages land on the Vietnamese page.
+    expect(await pathOf('link[hreflang="x-default"]')).toBe(vietnamese);
     const image = await page.locator('meta[property="og:image"]').getAttribute("content");
     expect((await page.request.get(new URL(image!).pathname)).headers()["content-type"], path).toBe("image/jpeg");
   }
@@ -324,9 +328,14 @@ test("search engines get a sitemap, robots file, icons and facts about each artw
     expect((await request.get(icon!)).status()).toBe(200);
   }
   const readData = async () => (await page.locator('script[type="application/ld+json"]').allTextContents()).map((text) => JSON.parse(text));
-  const product = (await readData()).flatMap((data) => data["@graph"] ?? []).find((item) => item["@type"] === "VisualArtwork");
-  expect(product.name).toBe("Tranh 3D treo tường nổi khối Dòng sông");
-  expect(product.size).toEqual(["900 × 600 × 35 mm"]);
+  const product = (await readData()).flatMap((data) => data["@graph"] ?? []).find((item) => item["@type"] === "Product");
+  expect(product.name).toBe("Tranh gỗ nổi khối Dòng sông");
+  await expect(page.locator("h1")).toHaveText(product.name);
+  expect(product.size).toEqual(["900 × 600 × 30 mm"]);
+  expect(product.offers).toMatchObject({ "@type": "Offer", price: 1890000, priceCurrency: "VND", availability: "https://schema.org/MadeToOrder" });
+  await page.goto("/products/manh-ghep");
+  expect((await readData()).flatMap((data) => data["@graph"] ?? []).find((item) => item["@type"] === "Product").offers).toMatchObject({ "@type": "AggregateOffer", lowPrice: 2790000, highPrice: 4490000 });
+  await page.goto("/products/dong-song");
   for (const image of product.image) expect((await request.get(new URL(image).pathname)).status()).toBe(200);
 
   // Search engines may only be told what visitors can read too.
@@ -366,8 +375,30 @@ test("choosing a size updates the specifications and quotation link", async ({ p
 
 test("an option with a single value is information, not a selector", async ({ page }) => {
   await new ProductPage(page).open("dong-song");
-  await expect(page.locator(".option-single")).toHaveCount(2);
-  await expect(page.getByRole("radio")).toHaveCount(0);
+  await expect(page.locator(".option-single")).toHaveCount(1);
+  await expect(page.getByRole("radio")).toHaveCount(2);
+});
+
+test("a version without its own photos shows an empty frame, never another version's photos", async ({ page }) => {
+  await new ProductPage(page).open("dong-song", "vi");
+  await expect(page.locator(".gallery-stage img")).toHaveCount(1);
+  await page.getByLabel(/Xanh cây cỏ/).check({ force: true });
+  await expect(page.locator(".gallery-empty")).toBeVisible();
+  await expect(page.locator(".detail-gallery img")).toHaveCount(0);
+});
+
+test("the sales policy is linked from the footer, the products and each product page", async ({ page }) => {
+  for (const path of ["/products", "/products/manh-ghep"]) {
+    await page.goto(path);
+    await page.getByRole("link", { name: /Xem chính sách đặt hàng, giao hàng, bảo hành/ }).click();
+    await expect(page).toHaveURL(/\/chinh-sach$/);
+  }
+  await expect(page.locator("h1")).toHaveText("Chính sách bán hàng");
+  await expect(page.locator(".news-text h2")).toHaveCount(10);
+  await expect(page.locator("footer").getByRole("link", { name: "Chính sách bán hàng" })).toHaveAttribute("href", "/chinh-sach");
+  await page.getByRole("link", { name: "EN", exact: true }).click();
+  await expect(page).toHaveURL(/\/en\/policies$/);
+  await expect(page.locator("h1")).toHaveText("Sales policy");
 });
 
 test("image opens full screen, moves with the arrow keys and closes with Escape", async ({ page }) => {

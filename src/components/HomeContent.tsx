@@ -65,7 +65,7 @@ export function HomeContent() {
           <h2 className="block-title">{isVietnamese ? "Bắt đầu cuộc trò chuyện" : "Start a conversation"}</h2>
           <p className="block-text">{isVietnamese ? "Ngôi nhà của bạn đang muốn kể câu chuyện gì? Hãy chia sẻ đôi điều cùng VIET\u00a0ATELIER." : "What story would your home like to tell? Share a little of it with VIET\u00a0ATELIER."}</p>
           <ContactLinks locale={locale} />
-          <p className="contact-address">{isVietnamese ? "Địa chỉ" : "Address"}<br />{company.address[locale]}</p>
+          <p className="contact-address">{isVietnamese ? "Địa chỉ" : "Address"}<br /><a className="text-link" href={company.maps} rel="noopener noreferrer" target="_blank">{company.address[locale]} <span aria-hidden="true">↗</span><span className="visually-hidden">{isVietnamese ? " (mở Google Maps)" : " (opens Google Maps)"}</span></a></p>
         </div>
         <QuotationForm />
       </section>

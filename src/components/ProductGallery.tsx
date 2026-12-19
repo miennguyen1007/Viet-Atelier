@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import type { Locale } from "@/components/LanguageProvider";
 import { Lightbox } from "@/components/Lightbox";
-import { categoryTitles, type Product, type ProductMedia, type ProductVariant } from "@/lib/products";
+import { categoryTitles, sceneAlt, type Product, type ProductMedia, type ProductVariant } from "@/lib/products";
 
 type Kind = ProductMedia["kind"];
 
@@ -25,16 +25,27 @@ export function ProductGallery({ product, variant, locale }: { product: Product;
   const available = product.media.filter((item) =>
     Object.entries(item.when ?? {}).every(([group, value]) => variant.options[group] === value));
   const kinds = (Object.keys(tabLabels) as Kind[]).filter((value) => available.some((item) => item.kind === value));
-  const items = available.filter((item) => item.kind === kind);
+  const shownKind = kinds.includes(kind) ? kind : kinds[0];
+  const items = available.filter((item) => item.kind === shownKind);
   const active = items[index] ?? items[0];
 
   // A different colour can bring a different set of photos.
-  useEffect(() => setIndex(0), [variant.options.color]);
+  useEffect(() => setIndex(0), [variant.id]);
 
-  if (!active) return null;
+  // Photos of this version are not taken yet: an empty frame, never photos of another version.
+  if (!active) {
+    return (
+      <div className="detail-gallery">
+        <div className="gallery-stage gallery-empty"><p>{isVietnamese ? "Ảnh của phiên bản này sẽ được cập nhật sau." : "Photos of this version are coming soon."}</p></div>
+      </div>
+    );
+  }
 
   const source = (item: ProductMedia) => (night && item.nightSrc ? item.nightSrc : item.src);
-  const alt = `${categoryTitles[product.category][locale]} ${product.name[locale]} — ${active.label[locale]}`;
+  const describe = (item: ProductMedia, isNight: boolean) => item.kind === "space"
+    ? sceneAlt(product, item.id, isNight, locale)
+    : `${categoryTitles[product.category][locale]} ${product.name[locale]} — ${item.label[locale]}`;
+  const alt = describe(active, night && Boolean(active.nightSrc) || active.src.endsWith("-night.webp"));
   const position = items.indexOf(active);
   const move = (step: number) => setIndex((position + step + items.length) % items.length);
 
@@ -42,13 +53,13 @@ export function ProductGallery({ product, variant, locale }: { product: Product;
     <div className="detail-gallery">
       <div aria-label={isVietnamese ? "Loại hình ảnh" : "Image type"} className="gallery-tabs" role="group">
         {kinds.map((value) => (
-          <button aria-pressed={kind === value} className={kind === value ? "filter-button is-active" : "filter-button"} key={value} onClick={() => { setKind(value); setIndex(0); }} type="button">
+          <button aria-pressed={shownKind === value} className={shownKind === value ? "filter-button is-active" : "filter-button"} key={value} onClick={() => { setKind(value); setIndex(0); }} type="button">
             {tabLabels[value][locale]}
           </button>
         ))}
       </div>
 
-      <div className={`gallery-stage is-${kind}`}>
+      <div className={`gallery-stage is-${shownKind}`}>
         {active.kind === "video" ? (
           <video aria-label={alt} autoPlay controls key={active.src} loop muted playsInline poster={active.poster} src={active.src} />
         ) : (
@@ -71,7 +82,7 @@ export function ProductGallery({ product, variant, locale }: { product: Product;
         <div className="detail-thumbnails">
           {items.map((item, itemIndex) => (
             <button aria-label={item.label[locale]} aria-pressed={item === active} className={item === active ? "is-selected" : ""} key={item.id} onClick={() => setIndex(itemIndex)} type="button">
-              <Image alt="" fill sizes="110px" src={source(item)} />
+              <Image alt={describe(item, night && Boolean(item.nightSrc) || item.src.endsWith("-night.webp"))} fill sizes="110px" src={source(item)} />
             </button>
           ))}
         </div>
