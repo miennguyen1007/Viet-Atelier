@@ -17,14 +17,16 @@ export const companyData = (locale: Locale) => ({
       ...organization(),
       name: company.name,
       legalName: company.legalName,
+      alternateName: company.mapsName,
       url: address("/"),
       logo: address("/brand/viet-atelier-logo.png"),
       slogan: locale === "vi" ? "Cho những ngày muốn trở về." : "For the days you long to come home.",
       email: company.email,
       telephone: company.phoneInternational,
       address: { "@type": "PostalAddress", streetAddress: "Huỳnh Tấn Phát, Nhà Bè", addressLocality: locale === "vi" ? "TP. Hồ Chí Minh" : "Ho Chi Minh City", addressCountry: "VN" },
+      location: { "@type": "Place", address: { "@type": "PostalAddress", streetAddress: "Huỳnh Tấn Phát, Nhà Bè", addressLocality: locale === "vi" ? "TP. Hồ Chí Minh" : "Ho Chi Minh City", addressCountry: "VN" }, geo: { "@type": "GeoCoordinates", ...company.geo }, hasMap: company.maps },
       areaServed: { "@type": "Country", name: "Vietnam" },
-      sameAs: [company.facebook, company.instagram],
+      sameAs: [company.facebook, company.instagram, company.tiktok, company.maps],
     },
     { "@type": "WebSite", name: company.name, url: address(localHref(locale, "/")), inLanguage: locale, publisher: organization() },
   ],
@@ -37,27 +39,45 @@ const breadcrumbs = (locale: Locale, steps: [string, string][]) => ({
 
 const homeStep = (locale: Locale): [string, string] => [locale === "vi" ? "Trang chủ" : "Home", "/"];
 
+/** Every piece is made after the order; made-to-order pieces cannot be returned. */
+function offersFor(product: Product, url: string) {
+  const prices = product.variants.map((variant) => variant.price);
+  const shared = {
+    priceCurrency: "VND",
+    availability: "https://schema.org/MadeToOrder",
+    url,
+    seller: organization(),
+    hasMerchantReturnPolicy: { "@type": "MerchantReturnPolicy", applicableCountry: "VN", returnPolicyCategory: "https://schema.org/MerchantReturnNotPermitted" },
+  };
+  const low = Math.min(...prices), high = Math.max(...prices);
+  return low === high
+    ? { "@type": "Offer", price: low, ...shared }
+    : { "@type": "AggregateOffer", lowPrice: low, highPrice: high, offerCount: new Set(prices).size, ...shared };
+}
+
 export const productData = (product: Product, locale: Locale) => {
   const url = address(localHref(locale, `/products/${product.slug}`));
   return {
     "@context": "https://schema.org",
     "@graph": [
       {
-        // An artwork, not a shop listing: Google requires a price, reviews or ratings for products, and none are published.
-        "@type": "VisualArtwork",
-        "@id": `${url}#artwork`,
+        "@type": "Product",
+        "@id": `${url}#product`,
         url,
         name: `${categoryTitles[product.category][locale]} ${product.name[locale]}`,
         description: `${product.description[locale]} ${product.story[locale]}`,
-        artform: categoryTitles[product.category][locale],
-        artMedium: product.material[locale],
-        material: product.material[locale],
+        category: categoryTitles[product.category][locale],
         image: product.media.filter((item) => item.kind === "artwork").map((item) => address(item.src)),
-        creator: organization(),
-        publisher: organization(),
-        inLanguage: locale,
-        size: product.variants.map(({ size }) => `${size.width} × ${size.height} × ${size.depth} mm`),
-        keywords: locale === "vi" ? "tranh 3D, tranh treo tường, tranh nổi khối, tranh trang trí" : "3D wall art, wall sculpture, sculptural wall art, home decor",
+        brand: { "@type": "Brand", name: company.name },
+        manufacturer: organization(),
+        material: product.material[locale],
+        color: product.options.find((group) => group.id === "color")?.values.map((value) => value.label[locale]).join(", "),
+        size: [...new Set(product.variants.map(({ size }) => `${size.width} × ${size.height} × ${size.depth} mm`))],
+        additionalProperty: [
+          { "@type": "PropertyValue", name: locale === "vi" ? "Khung" : "Frame", value: [...new Set(product.variants.map((variant) => (variant.frame ?? product.frame)[locale]))].join(" · ") },
+          { "@type": "PropertyValue", name: locale === "vi" ? "Bảo hành" : "Warranty", value: product.warranty[locale] },
+        ],
+        offers: offersFor(product, url),
       },
       breadcrumbs(locale, [homeStep(locale), [locale === "vi" ? "Sản phẩm" : "Products", "/products"], [product.name[locale], `/products/${product.slug}`]]),
     ],

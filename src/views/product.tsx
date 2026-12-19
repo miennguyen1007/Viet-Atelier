@@ -13,13 +13,13 @@ export function productMetadata(slug: string, locale: Locale): Metadata {
   const product = getProduct(slug);
   if (!product) return {};
   const name = product.name[locale];
-  const sizes = product.variants.map(({ size }) => `${size.width / 10} × ${size.height / 10}`).join(" / ");
-  const inches = product.variants.map(({ size }) => `${Math.round(size.width / 25.4)} × ${Math.round(size.height / 25.4)}`).join(" / ");
+  const sizes = [...new Set(product.variants.map(({ size }) => `${size.width / 10} × ${size.height / 10}`))].join(" / ");
+  const inches = [...new Set(product.variants.map(({ size }) => `${Math.round(size.width / 25.4)} × ${Math.round(size.height / 25.4)}`))].join(" / ");
   return pageMetadata({
     locale,
-    title: locale === "vi" ? `Tranh ${name} ${sizes} cm, tranh 3D treo tường — VIET ATELIER` : `${name} ${sizes} cm, 3D wall art — VIET ATELIER`,
+    title: locale === "vi" ? `Tranh gỗ nổi khối ${name} ${sizes} cm — VIET ATELIER` : `${name} ${sizes} cm, 3D wall art — VIET ATELIER`,
     description: locale === "vi"
-      ? `${product.description.vi} Tranh 3D treo tường nổi khối ${sizes} cm, bảo hành ${product.warranty.vi}, giao hàng toàn quốc.`
+      ? `${product.description.vi} Tranh gỗ nổi khối treo tường ${sizes} cm, bảo hành ${product.warranty.vi}, giao hàng toàn quốc.`
       : `${product.description.en} Sculptural 3D wall art from Vietnam, ${sizes} cm (${inches} in). ${product.material.en}.`,
     path: `/products/${product.slug}`,
     image: `/images/share/${product.slug}.jpg`,

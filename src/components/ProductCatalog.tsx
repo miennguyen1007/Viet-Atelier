@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ProductCard } from "@/components/ProductCard";
 import { useLanguage } from "@/components/LanguageProvider";
@@ -30,7 +31,7 @@ export function ProductCatalog() {
   return (
     <div className="catalog-page">
       <section className="catalog-heading">
-        <h1>{isVietnamese ? "Sản phẩm" : "Products"}</h1>
+        <h1>{isVietnamese ? "Tranh gỗ nổi khối treo tường" : "Products"}</h1>
         <p className="block-text">{isVietnamese
           ? "Tranh 3D treo tường nổi khối, mỗi tác phẩm kể một câu chuyện riêng."
           : "Sculptural 3D wall art, each piece with a story of its own."}</p>
@@ -50,6 +51,7 @@ export function ProductCatalog() {
       <section className="catalog-enquiry">
         <h2 className="block-title">{isVietnamese ? "Tìm tác phẩm cho ngôi nhà của bạn?" : "Looking for a piece for your home?"}</h2>
         <p className="block-text">{isVietnamese ? "Hãy kể cho chúng tôi về căn phòng bạn muốn treo tranh." : "Tell us about the room you have in mind."}</p>
+        <Link className="text-link catalog-policy" href={localHref(locale, "/chinh-sach")}>{isVietnamese ? "Xem chính sách đặt hàng, giao hàng, bảo hành" : "See our ordering, delivery and warranty policy"} <span aria-hidden="true">→</span></Link>
         <a className="button button-dark" href={localHref(locale, "/#contact")}>{isVietnamese ? "Gửi lời nhắn" : "Send message"} <span aria-hidden="true">↗</span></a>
       </section>
     </div>

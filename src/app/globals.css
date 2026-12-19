@@ -162,8 +162,9 @@ img { display: block; }
 .footer-brand { display: flex; width: 144px; height: 96px; align-items: center; justify-content: center; background: var(--paper); }
 .footer-brand img { width: 128px; height: 90px; object-fit: contain; }
 .footer-main p { margin: 0; color: var(--paper); font-size: 18px; line-height: 1.55; }
-.footer-main > a:last-child { justify-self: end; color: var(--paper); font-size: 14px; letter-spacing: .04em; }
-.footer-main > a:last-child span { margin-left: 12px; }
+.footer-links { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; justify-self: end; }
+.footer-links a { color: var(--paper); font-size: 14px; letter-spacing: .04em; }
+.footer-links a span { margin-left: 12px; }
 
 .catalog-page { min-height: 65vh; }
 .catalog-heading { padding: 64px var(--gutter) 56px; background: var(--paper-deep); }
@@ -350,7 +351,7 @@ img { display: block; }
   .footer-main { grid-template-columns: 1fr 1fr; gap: 22px; }
   .footer-brand { grid-column: 1 / -1; }
   .footer-main p { grid-column: 1 / -1; }
-  .footer-main > a:last-child { align-self: center; line-height: 1.7; }
+  .footer-links { align-self: center; line-height: 1.7; }
   .catalog-heading { padding: 44px var(--gutter); }
   .catalog-content { padding: 42px var(--gutter) 75px; }
   .filter-list { gap: 17px; }
@@ -411,3 +412,14 @@ img { display: block; }
 .news-admin-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; margin: -28px 0 44px; padding: 12px 18px; background: var(--ink); color: var(--paper); font-size: 15px; }
 .news-admin-bar span { margin-right: auto; }
 .news-admin-bar a { text-decoration: underline; text-underline-offset: 4px; }
+
+/* Price, fit and policy on product pages */
+.detail-price { display: flex; flex-direction: column; gap: 4px; margin: 10px 0 22px; color: var(--ink); font-size: 24px; font-weight: 500; letter-spacing: .01em; }
+.detail-price small { color: var(--ink); font-size: 14px; font-weight: 400; opacity: .75; }
+.detail-policy { margin-top: 18px; font-size: 15px; }
+.catalog-policy { margin: 0 0 22px; font-size: 15px; }
+.fit-section { max-width: 880px; padding-top: 24px; }
+.fit-section .block-text { margin-top: 16px; }
+.gallery-empty { display: grid; place-items: center; border: 1px dashed #bdb9ac; background: rgba(255,255,255,.35); }
+.gallery-empty p { max-width: 280px; margin: 0; color: var(--ink); font-size: 15px; text-align: center; opacity: .75; }
+.card-colors { position: relative; }

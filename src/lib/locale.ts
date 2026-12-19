@@ -1,12 +1,19 @@
 export type Locale = "en" | "vi";
 
-/** Vietnamese lives at the root, English under /en. */
+/** Pages whose English address is not just the Vietnamese one under /en. */
+const englishPaths: Record<string, string> = { "/chinh-sach": "/policies" };
+
+/** Vietnamese lives at the root, English under /en. Paths are always given in their Vietnamese form. */
 export function localHref(locale: Locale, path: string): string {
   if (locale === "vi") return path;
-  return `/en${/^\/($|[#?])/.test(path) ? path.slice(1) : path}`;
+  const [, page = "", rest = ""] = path.match(/^([^?#]*)(.*)$/) ?? [];
+  const english = englishPaths[page] ?? page;
+  return `/en${english === "/" ? "" : english}${rest}`;
 }
 
-/** The same address without its language prefix. */
+/** The same address without its language prefix, in its Vietnamese form. */
 export function withoutLocale(path: string): string {
-  return path.replace(/^\/en(?=\/|$)/, "") || "/";
+  if (!/^\/en(?=\/|$)/.test(path)) return path || "/";
+  const english = path.replace(/^\/en/, "") || "/";
+  return Object.keys(englishPaths).find((page) => englishPaths[page] === english) ?? english;
 }
