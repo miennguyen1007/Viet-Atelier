@@ -38,7 +38,7 @@ export function pageMetadata({ locale, title, description, path, image = "/image
 const pages = {
   home: {
     path: "/",
-    vi: ["Tranh gỗ nổi khối treo tường mang tinh thần Việt — VIET ATELIER", "Tranh 3D, tranh gỗ nổi khối và đồ trang trí (decor) mang tinh thần Việt, cho tổ ấm là nơi bạn muốn trở về. Giao hàng toàn quốc."],
+    vi: ["Tranh 3D, tranh gỗ nổi khối treo tường mang tinh thần Việt — VIET ATELIER", "Tranh 3D, tranh treo tường khối nổi bằng gỗ, làm tay, mang tinh thần Việt cho tổ ấm là nơi bạn muốn trở về. Ướm thử miễn phí, giao hàng toàn quốc."],
     en: ["3D wall art and wood wall sculptures from Vietnam — VIET ATELIER", "Sculptural 3D wall art and home decor from Vietnam, with pieces in natural wood. Made for modern living, for a home you long to come back to."],
   },
   about: {
